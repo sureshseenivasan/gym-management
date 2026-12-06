@@ -22,7 +22,7 @@ const AdminSchema = new Schema<IAdmin>(
     username: { type: String, required: true, unique: true, trim: true, lowercase: true },
     email: { type: String, required: true, unique: true, trim: true, lowercase: true },
     fullName: { type: String, required: true, trim: true },
-    gymName: { type: String, default: 'IronPulse Athletic Club', trim: true },
+    gymName: { type: String, default: 'F and F', trim: true },
     gymAddress: { type: String, default: '420 Foundry Row, Metro District', trim: true },
     gymPhone: { type: String, default: '+1 (555) 294-8810', trim: true },
     currencySymbol: { type: String, default: '$', trim: true },

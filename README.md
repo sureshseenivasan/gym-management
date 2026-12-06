@@ -1,4 +1,4 @@
-# IronPulse Gym Management System (Admin-Only)
+# F and F Gym Management System (Admin-Only)
 
 Full-stack Gym Management Portal built with React, Tailwind CSS, Node.js, Express, and MongoDB (Mongoose). Restricted exclusively to authenticated administrators.
 

@@ -1,0 +1,89 @@
+{
+  "admins": [
+    {
+      "username": "admin",
+      "email": "arumugam@fandf.club",
+      "fullName": "Arumugam",
+      "gymName": "F and F",
+      "gymAddress": "420 Foundry Row, Metro District",
+      "gymPhone": "+1 (555) 294-8810",
+      "currencySymbol": "$",
+      "passwordHash": "$2b$12$Nh3gS0PTr6WOaXIS5YaKA.cWJBYYGvDIA0NDLu7vStPzcHB1XLjSq",
+      "recoveryKeyHash": "$2b$12$7XNfrfY3c0vBMblSf.UgY.S9Ly3pFFmJs1iJ1S6IJ0X3C6Bi6FQpG",
+      "avatarUrl": "/src/assets/images/gym_admin_avatar_1796550277676.jpg",
+      "role": "admin",
+      "lastLoginAt": "2026-12-06T10:04:04.656Z",
+      "_id": "5a6a7a8c770ea7b542113fab",
+      "createdAt": "2026-12-06T10:04:04.656Z",
+      "updatedAt": "2026-12-06T10:04:04.656Z"
+    }
+  ],
+  "plans": [
+    {
+      "name": "1 Month Membership",
+      "durationMonths": 1,
+      "price": 59,
+      "description": "Full gym floor access, locker rooms, and strength assessment.",
+      "features": [
+        "24/7 Strength & Conditioning Floor",
+        "Locker & Steam Room Access",
+        "Initial Body Composition Scan"
+      ],
+      "isActive": true,
+      "_id": "f1451110c9bbdae6b9caf279",
+      "createdAt": "2026-12-06T09:52:26.141Z",
+      "updatedAt": "2026-12-06T09:52:26.141Z"
+    },
+    {
+      "name": "3 Months Membership",
+      "durationMonths": 3,
+      "price": 159,
+      "description": "Quarterly training commitment with monthly coaching check-ins.",
+      "features": [
+        "All 1-Month Benefits",
+        "Monthly 1-on-1 Coaching Review",
+        "Group HIIT & Mobility Classes"
+      ],
+      "isActive": true,
+      "_id": "13c5fb17a65e2fde040f6653",
+      "createdAt": "2026-12-06T09:52:26.141Z",
+      "updatedAt": "2026-12-06T09:52:26.141Z"
+    },
+    {
+      "name": "6 Months Membership",
+      "durationMonths": 6,
+      "price": 299,
+      "description": "Half-year performance tier with recovery suite and nutrition guidance.",
+      "features": [
+        "All 3-Month Benefits",
+        "Cold Plunge & Infrared Sauna",
+        "Custom Macro & Periodization Plan"
+      ],
+      "isActive": true,
+      "_id": "0728bd7e6b80d0b8d8b87834",
+      "createdAt": "2026-12-06T09:52:26.141Z",
+      "updatedAt": "2026-12-06T09:52:26.141Z"
+    },
+    {
+      "name": "12 Months Membership",
+      "durationMonths": 12,
+      "price": 549,
+      "description": "Annual elite club membership with priority coaching and guest passes.",
+      "features": [
+        "All 6-Month Benefits",
+        "2 Monthly Guest Passes",
+        "Priority Personal Training Rates"
+      ],
+      "isActive": true,
+      "_id": "28e6ad330a1110773c303c99",
+      "createdAt": "2026-12-06T09:52:26.141Z",
+      "updatedAt": "2026-12-06T09:52:26.141Z"
+    }
+  ],
+  "clients": [],
+  "history": [],
+  "payments": [],
+  "notifications": [],
+  "clientSeq": 1001,
+  "receiptSeq": 1
+}

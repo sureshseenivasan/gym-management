@@ -77,7 +77,7 @@ export function AdminShell({
     <div className="flex h-full flex-col justify-between bg-[#161616] border-r border-white/[0.08] px-4 py-5">
       <div>
         <div className="px-2 pb-5 border-b border-white/[0.08]">
-          <BrandLogo gymName={admin?.gymName || 'IronPulse Athletic'} />
+          <BrandLogo gymName={admin?.gymName || 'F and F'} />
         </div>
 
         <nav className="mt-5 space-y-1" aria-label="Sidebar Navigation">

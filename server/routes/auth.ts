@@ -57,7 +57,7 @@ router.get('/status', async (_req: Request, res: Response) => {
       needsSetup: !envPassword && adminCount === 0,
       envConfigured: Boolean(envPassword),
       dbMode: db.isMongoMode() ? 'mongodb' : 'local-store',
-      gymName: firstAdmin?.gymName || 'IronPulse Athletic Club',
+      gymName: firstAdmin?.gymName || 'F and F',
     });
   } catch {
     res.status(500).json({ error: 'Failed to check authentication status' });
@@ -82,7 +82,7 @@ router.post('/setup', async (req: Request, res: Response) => {
     const cleanUsername = sanitizeString(username, 50).toLowerCase();
     const cleanEmail = sanitizeString(email, 120).toLowerCase();
     const cleanFullName = sanitizeString(fullName, 100);
-    const cleanGymName = sanitizeString(gymName, 100) || 'IronPulse Athletic Club';
+    const cleanGymName = sanitizeString(gymName, 100) || 'F and F';
 
     if (cleanUsername.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       res.status(400).json({ error: 'Provide a valid username (min 3 chars) and email address.' });
@@ -140,7 +140,7 @@ router.post('/login', async (req: Request, res: Response) => {
     const envPassword = process.env.ADMIN_PASSWORD?.trim();
 
     if (envPassword) {
-      const envEmail = (process.env.ADMIN_EMAIL?.trim() || 'admin@ironpulse.club').toLowerCase();
+      const envEmail = (process.env.ADMIN_EMAIL?.trim() || 'admin@fandf.club').toLowerCase();
       const envUser = (process.env.ADMIN_USERNAME?.trim() || 'admin').toLowerCase();
       let admin = await db.findAdminByIdentifier(cleanIdentifier);
 
@@ -157,7 +157,7 @@ router.post('/login', async (req: Request, res: Response) => {
           username: envUser,
           email: envEmail,
           fullName: 'Head Administrator',
-          gymName: 'IronPulse Athletic Club',
+          gymName: 'F and F',
           gymAddress: '420 Foundry Row, Metro District',
           gymPhone: '+1 (555) 294-8810',
           currencySymbol: '$',

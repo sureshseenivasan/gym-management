@@ -5,7 +5,7 @@ interface BrandLogoProps {
   compact?: boolean;
 }
 
-export function BrandLogo({ gymName = 'IronPulse Athletic', compact = false }: BrandLogoProps) {
+export function BrandLogo({ gymName = 'F and F', compact = false }: BrandLogoProps) {
   return (
     <div className="flex items-center gap-3 min-w-0">
       <div className="w-9 h-9 rounded-lg bg-[#B6FF00] text-[#111111] flex items-center justify-center shrink-0">

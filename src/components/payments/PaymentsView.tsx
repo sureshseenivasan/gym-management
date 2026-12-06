@@ -434,7 +434,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
             <div className="flex items-start justify-between border-b border-zinc-200 pb-4">
               <div>
                 <h3 className="font-display text-lg font-bold text-zinc-900">
-                  {admin?.gymName || 'IronPulse Athletic Club'}
+                  {admin?.gymName || 'F and F'}
                 </h3>
                 <p className="text-xs text-zinc-500 mt-0.5">{admin?.gymAddress}</p>
                 <p className="text-xs text-zinc-500">{admin?.gymPhone}</p>

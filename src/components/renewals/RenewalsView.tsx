@@ -94,6 +94,12 @@ export function RenewalsView({
                     Loading renewal queue...
                   </td>
                 </tr>
+              ) : filteredClients.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-8 text-center text-xs text-zinc-400">
+                    No clients registered yet.
+                  </td>
+                </tr>
               ) : (
                 filteredClients.map((c) => (
                   <tr key={c._id} className="hover:bg-white/[0.02]">

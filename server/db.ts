@@ -8,7 +8,6 @@ import { ClientModel } from './models/Client.ts';
 import { MembershipHistoryModel } from './models/MembershipHistory.ts';
 import { PaymentModel } from './models/Payment.ts';
 import { NotificationModel } from './models/Notification.ts';
-import { addCalendarMonths, addDaysUTC, getTodayUTC } from './utils/dates.ts';
 
 export interface AdminRecord {
   _id: string;
@@ -187,233 +186,19 @@ function buildSeedPlans(): Array<Omit<PlanRecord, '_id' | 'createdAt' | 'updated
   ];
 }
 
-function buildSeedRecords(plans: PlanRecord[]): {
+function buildSeedRecords(_plans: PlanRecord[]): {
   clients: ClientRecord[];
   history: HistoryRecord[];
   payments: PaymentRecord[];
   clientSeq: number;
   receiptSeq: number;
 } {
-  const today = getTodayUTC();
-  const nowIso = new Date().toISOString();
-  const plan1 = plans.find((p) => p.durationMonths === 1) || plans[0];
-  const plan3 = plans.find((p) => p.durationMonths === 3) || plans[0];
-  const plan6 = plans.find((p) => p.durationMonths === 6) || plans[0];
-  const plan12 = plans.find((p) => p.durationMonths === 12) || plans[0];
-
-  const sampleSpecs: Array<{
-    fullName: string;
-    phone: string;
-    email: string;
-    gender: 'Male' | 'Female' | 'Other';
-    age: number;
-    address: string;
-    plan: PlanRecord;
-    joinDate: Date;
-    endDateOverride?: Date;
-    paymentStatus: 'Paid' | 'Pending' | 'Partial';
-    paidAmount?: number;
-    method: 'Cash' | 'UPI' | 'Card' | 'Bank Transfer';
-    emergencyContact: string;
-    profilePhoto?: string;
-    isRenewed?: boolean;
-  }> = [
-    {
-      fullName: 'Marcus Vance',
-      phone: '+1 555-210-4411',
-      email: 'marcus.vance@athleticmail.com',
-      gender: 'Male',
-      age: 29,
-      address: '118 Mercer St, Apt 4B',
-      plan: plan12,
-      joinDate: addDaysUTC(today, -12),
-      paymentStatus: 'Paid',
-      method: 'Card',
-      emergencyContact: 'Elena Vance (+1 555-210-4400)',
-      profilePhoto: '/src/assets/images/member_avatar_male_1796550279320.jpg',
-    },
-    {
-      fullName: 'Claire Sterling',
-      phone: '+1 555-318-9920',
-      email: 'claire.sterling@athleticmail.com',
-      gender: 'Female',
-      age: 26,
-      address: '84 Hudson Walk, Suite 9',
-      plan: plan6,
-      joinDate: addDaysUTC(today, -5),
-      paymentStatus: 'Paid',
-      method: 'UPI',
-      emergencyContact: 'David Sterling (+1 555-318-1102)',
-      profilePhoto: '/src/assets/images/member_avatar_female_1796550278330.jpg',
-    },
-    {
-      fullName: 'Devon Brooks',
-      phone: '+1 555-402-7731',
-      email: 'devon.brooks@athleticmail.com',
-      gender: 'Male',
-      age: 34,
-      address: '712 Oakwood Ave',
-      plan: plan3,
-      joinDate: addDaysUTC(today, -89),
-      endDateOverride: addDaysUTC(today, 1), // Expiring tomorrow (1 day)
-      paymentStatus: 'Paid',
-      method: 'Card',
-      emergencyContact: 'Maya Brooks (+1 555-402-7730)',
-    },
-    {
-      fullName: 'Nadia Patel',
-      phone: '+1 555-644-2189',
-      email: 'nadia.patel@athleticmail.com',
-      gender: 'Female',
-      age: 31,
-      address: '295 Pinecrest Blvd',
-      plan: plan3,
-      joinDate: addDaysUTC(today, -87),
-      endDateOverride: addDaysUTC(today, 3), // Expiring in 3 days
-      paymentStatus: 'Partial',
-      paidAmount: 100,
-      method: 'Bank Transfer',
-      emergencyContact: 'Rohan Patel (+1 555-644-2100)',
-    },
-    {
-      fullName: 'Julian Reyes',
-      phone: '+1 555-781-5534',
-      email: 'julian.reyes@athleticmail.com',
-      gender: 'Male',
-      age: 24,
-      address: '450 Westlake Terrace',
-      plan: plan1,
-      joinDate: addDaysUTC(today, -24),
-      endDateOverride: addDaysUTC(today, 6), // Expiring within 7 days
-      paymentStatus: 'Paid',
-      method: 'UPI',
-      emergencyContact: 'Sofia Reyes (+1 555-781-0091)',
-    },
-    {
-      fullName: 'Hannah Kim',
-      phone: '+1 555-890-3321',
-      email: 'hannah.kim@athleticmail.com',
-      gender: 'Female',
-      age: 28,
-      address: '614 Harbor View Ln',
-      plan: plan1,
-      joinDate: addDaysUTC(today, -36),
-      endDateOverride: addDaysUTC(today, -5), // Recently expired
-      paymentStatus: 'Paid',
-      method: 'Card',
-      emergencyContact: 'Minho Kim (+1 555-890-3300)',
-    },
-    {
-      fullName: 'Lucas Thorne',
-      phone: '+1 555-912-6408',
-      email: 'lucas.thorne@athleticmail.com',
-      gender: 'Male',
-      age: 38,
-      address: '192 Cedar Ridge Rd',
-      plan: plan3,
-      joinDate: addDaysUTC(today, -102),
-      endDateOverride: addDaysUTC(today, -11), // Expired
-      paymentStatus: 'Pending',
-      paidAmount: 0,
-      method: 'Cash',
-      emergencyContact: 'Hannah Thorne (+1 555-912-6400)',
-    },
-    {
-      fullName: 'Ariana Novak',
-      phone: '+1 555-523-8840',
-      email: 'ariana.novak@athleticmail.com',
-      gender: 'Female',
-      age: 27,
-      address: '330 Grandview Ct',
-      plan: plan6,
-      joinDate: addCalendarMonths(today, -4),
-      paymentStatus: 'Paid',
-      method: 'Card',
-      emergencyContact: 'Victor Novak (+1 555-523-8800)',
-      isRenewed: true,
-    },
-  ];
-
-  const clients: ClientRecord[] = [];
-  const history: HistoryRecord[] = [];
-  const payments: PaymentRecord[] = [];
-
-  sampleSpecs.forEach((spec, idx) => {
-    const num = 1001 + idx;
-    const clientId = `GYM-${num}`;
-    const cId = newId();
-    const joinIso = spec.joinDate.toISOString();
-    const endDate = spec.endDateOverride || addCalendarMonths(spec.joinDate, spec.plan.durationMonths);
-    const endIso = endDate.toISOString();
-
-    clients.push({
-      _id: cId,
-      clientId,
-      fullName: spec.fullName,
-      phone: spec.phone,
-      email: spec.email,
-      gender: spec.gender,
-      age: spec.age,
-      address: spec.address,
-      planId: spec.plan._id,
-      planName: spec.plan.name,
-      planDurationMonths: spec.plan.durationMonths,
-      joiningDate: joinIso,
-      membershipEndDate: endIso,
-      membershipAmount: spec.plan.price,
-      paymentStatus: spec.paymentStatus,
-      emergencyContact: spec.emergencyContact,
-      profilePhoto: spec.profilePhoto || '',
-      createdAt: joinIso,
-      updatedAt: nowIso,
-    });
-
-    history.push({
-      _id: newId(),
-      clientRef: cId,
-      clientId,
-      clientName: spec.fullName,
-      planId: spec.plan._id,
-      planName: spec.plan.name,
-      durationMonths: spec.plan.durationMonths,
-      startDate: joinIso,
-      endDate: endIso,
-      amount: spec.plan.price,
-      type: spec.isRenewed ? 'Renewal' : 'Initial',
-      recordedBy: 'system',
-      createdAt: joinIso,
-      updatedAt: joinIso,
-    });
-
-    const paidAmt =
-      spec.paidAmount !== undefined ? spec.paidAmount : spec.paymentStatus === 'Paid' ? spec.plan.price : 0;
-
-    payments.push({
-      _id: newId(),
-      receiptNumber: `RCP-2026-${String(idx + 1).padStart(4, '0')}`,
-      clientRef: cId,
-      clientId,
-      clientName: spec.fullName,
-      planName: spec.plan.name,
-      amount: spec.plan.price,
-      paidAmount: paidAmt,
-      paymentDate: joinIso,
-      paymentMethod: spec.method,
-      paymentStatus: spec.paymentStatus,
-      transactionId: `TXN-${104820 + idx * 137}`,
-      type: spec.isRenewed ? 'Renewal' : 'Registration',
-      notes: spec.isRenewed ? 'Membership renewal payment' : 'Initial registration fee',
-      createdAt: joinIso,
-      updatedAt: joinIso,
-    });
-  });
-
   return {
-    clients,
-    history,
-    payments,
-    clientSeq: 1001 + sampleSpecs.length,
-    receiptSeq: sampleSpecs.length + 1,
+    clients: [],
+    history: [],
+    payments: [],
+    clientSeq: 1001,
+    receiptSeq: 1,
   };
 }
 

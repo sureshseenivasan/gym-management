@@ -15,13 +15,13 @@ export interface AdminJwtPayload {
 export function signAdminToken(payload: AdminJwtPayload): string {
   return jwt.sign(payload, RUNTIME_JWT_SECRET, {
     expiresIn: '12h',
-    issuer: 'ironpulse-gym-admin',
+    issuer: 'f-and-f-gym-admin',
   });
 }
 
 export function verifyAdminToken(token: string): AdminJwtPayload {
   const decoded = jwt.verify(token, RUNTIME_JWT_SECRET, {
-    issuer: 'ironpulse-gym-admin',
+    issuer: 'f-and-f-gym-admin',
   });
   if (typeof decoded === 'string' || decoded.role !== 'admin') {
     throw new Error('Invalid administrator token');

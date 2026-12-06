@@ -24,7 +24,7 @@ export function AdminLoginView() {
   const [setupUsername, setSetupUsername] = useState('admin');
   const [setupEmail, setSetupEmail] = useState('');
   const [setupFullName, setSetupFullName] = useState('');
-  const [setupGymName, setSetupGymName] = useState(status?.gymName || 'IronPulse Athletic Club');
+  const [setupGymName, setSetupGymName] = useState(status?.gymName || 'F and F');
   const [setupPassword, setSetupPassword] = useState('');
   const [setupRecoveryKey, setSetupRecoveryKey] = useState('');
 
@@ -117,7 +117,7 @@ export function AdminLoginView() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/60 to-[#111111]/45" />
 
         <div className="relative z-10">
-          <BrandLogo gymName={status?.gymName || 'IronPulse Athletic Club'} />
+          <BrandLogo gymName={status?.gymName || 'F and F'} />
         </div>
 
         <div className="relative z-10 max-w-xl">
@@ -152,7 +152,7 @@ export function AdminLoginView() {
       <div className="lg:col-span-5 flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-14 bg-[#111111]">
         <div className="w-full max-w-md mx-auto">
           <div className="lg:hidden mb-8">
-            <BrandLogo gymName={status?.gymName || 'IronPulse Athletic Club'} />
+            <BrandLogo gymName={status?.gymName || 'F and F'} />
           </div>
 
           {activeMode === 'setup' && (
@@ -214,7 +214,7 @@ export function AdminLoginView() {
                     required
                     value={setupEmail}
                     onChange={(e) => setSetupEmail(e.target.value)}
-                    placeholder="admin@ironpulse.club"
+                    placeholder="admin@fandf.club"
                     className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
                   />
                 </div>
@@ -228,7 +228,7 @@ export function AdminLoginView() {
                     required
                     value={setupGymName}
                     onChange={(e) => setSetupGymName(e.target.value)}
-                    placeholder="IronPulse Athletic Club"
+                    placeholder="F and F"
                     className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
                   />
                 </div>
@@ -408,7 +408,7 @@ export function AdminLoginView() {
                     required
                     value={resetIdentifier}
                     onChange={(e) => setResetIdentifier(e.target.value)}
-                    placeholder="admin@ironpulse.club"
+                    placeholder="admin@fandf.club"
                     className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
                   />
                 </div>

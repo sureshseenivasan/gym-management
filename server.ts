@@ -72,7 +72,7 @@ async function bootstrap() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`IronPulse Gym Admin Server listening on http://0.0.0.0:${PORT}`);
+    console.log(`F and F Gym Admin Server listening on http://0.0.0.0:${PORT}`);
   });
 }
 
