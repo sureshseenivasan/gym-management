@@ -14,7 +14,10 @@ import reportRoutes from './server/routes/reports.ts';
 import renewalRoutes from './server/routes/renewals.ts';
 import { syncExpiryNotifications } from './server/services/notificationSync.ts';
 
-const PORT = Number(process.env.PORT || 3000);
+const apiOnly = process.argv.includes('--api-only');
+const PORT = apiOnly
+  ? Number(process.env.BACKEND_PORT || 5000)
+  : Number(process.env.PORT || 3000);
 
 async function bootstrap() {
   await initDatabase();
@@ -55,20 +58,22 @@ async function bootstrap() {
     res.status(500).json({ error: 'An unexpected server error occurred.' });
   });
 
-  const isProd = process.env.NODE_ENV === 'production';
-  const distDir = path.resolve(process.cwd(), 'dist');
+  if (!apiOnly) {
+    const isProd = process.env.NODE_ENV === 'production';
+    const distDir = path.resolve(process.cwd(), 'dist');
 
-  if (!isProd || !fs.existsSync(distDir)) {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    app.use(express.static(distDir));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distDir, 'index.html'));
-    });
+    if (!isProd || !fs.existsSync(distDir)) {
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } else {
+      app.use(express.static(distDir));
+      app.get('*', (_req: Request, res: Response) => {
+        res.sendFile(path.join(distDir, 'index.html'));
+      });
+    }
   }
 
   app.listen(PORT, '0.0.0.0', () => {

@@ -21,7 +21,9 @@ Full-stack Gym Management Portal built with React, Tailwind CSS, Node.js, Expres
 ## Commands
 
 - Install dependencies: `npm install`
-- Run full-stack dev server: `npm run dev`
+- Run full-stack (single terminal, port `3000`): `npm run dev`
+- Run backend only (Terminal 1, port `5000`): `npm run dev:backend`
+- Run frontend only (Terminal 2, port `5173`): `npm run dev:frontend`
 - Type-check: `npm run lint`
 - Build production bundle: `npm run build`
 - Start production server: `npm start`

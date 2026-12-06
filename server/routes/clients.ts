@@ -58,10 +58,16 @@ router.get('/preview-dates', async (req: AuthenticatedRequest, res: Response) =>
       return;
     }
 
-    const endDate = addCalendarMonths(today, plan.durationMonths);
+    const rawJoinParam = typeof req.query.joiningDate === 'string' ? req.query.joiningDate.trim() : '';
+    const baseJoin =
+      rawJoinParam && !Number.isNaN(new Date(rawJoinParam).getTime())
+        ? normalizeDateUTC(new Date(rawJoinParam))
+        : today;
+
+    const endDate = addCalendarMonths(baseJoin, plan.durationMonths);
     res.json({
-      joiningDate: today.toISOString(),
-      joiningDateFormatted: formatDDMMYYYY(today),
+      joiningDate: baseJoin.toISOString(),
+      joiningDateFormatted: formatDDMMYYYY(baseJoin),
       membershipEndDate: endDate.toISOString(),
       membershipEndDateFormatted: formatDDMMYYYY(endDate),
       amount: plan.price,
@@ -158,15 +164,10 @@ router.post('/', async (req: AuthenticatedRequest, res: Response) => {
   try {
     const body = req.body ?? {};
 
-    // Strictly reject client-supplied immutable date or ID fields
-    if (
-      body.joiningDate !== undefined ||
-      body.membershipEndDate !== undefined ||
-      body.endDate !== undefined ||
-      body.clientId !== undefined
-    ) {
+    // Client ID is always server-generated
+    if (body.clientId !== undefined) {
       res.status(400).json({
-        error: 'Client ID, Joining Date, and Membership End Date are server-generated and cannot be supplied by the client.',
+        error: 'Client ID is server-generated and cannot be supplied by the client.',
       });
       return;
     }
@@ -179,6 +180,8 @@ router.post('/', async (req: AuthenticatedRequest, res: Response) => {
       age,
       address,
       planId,
+      joiningDate: rawJoiningDate,
+      membershipEndDate: rawEndDate,
       paymentStatus,
       paymentMethod,
       paidAmount,
@@ -189,6 +192,26 @@ router.post('/', async (req: AuthenticatedRequest, res: Response) => {
 
     if (![fullName, phone, email, address, planId, emergencyContact].every(isPlainSafeString)) {
       res.status(400).json({ error: 'Invalid text fields provided.' });
+      return;
+    }
+
+    if (typeof rawJoiningDate !== 'string' || !rawJoiningDate.trim() || typeof rawEndDate !== 'string' || !rawEndDate.trim()) {
+      res.status(400).json({ error: 'Both Joining Date and Membership End Date are required.' });
+      return;
+    }
+
+    const parsedJoin = new Date(rawJoiningDate.trim());
+    const parsedEnd = new Date(rawEndDate.trim());
+    if (Number.isNaN(parsedJoin.getTime()) || Number.isNaN(parsedEnd.getTime())) {
+      res.status(400).json({ error: 'Provide valid calendar dates for Joining Date and Membership End Date.' });
+      return;
+    }
+
+    const joiningDate = normalizeDateUTC(parsedJoin);
+    const membershipEndDate = normalizeDateUTC(parsedEnd);
+
+    if (membershipEndDate.getTime() < joiningDate.getTime()) {
+      res.status(400).json({ error: 'Membership End Date cannot be earlier than Joining Date.' });
       return;
     }
 
@@ -241,8 +264,6 @@ router.post('/', async (req: AuthenticatedRequest, res: Response) => {
       ? (paymentMethod as 'Cash' | 'UPI' | 'Card' | 'Bank Transfer')
       : 'Cash';
 
-    const joiningDate = getTodayUTC();
-    const membershipEndDate = addCalendarMonths(joiningDate, plan.durationMonths);
     const clientId = await db.getNextClientId();
 
     const created = await db.createClient({

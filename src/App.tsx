@@ -158,11 +158,14 @@ function GymPortalApp() {
         <AddClientView
           plans={plans}
           currencySymbol={currencySymbol}
+          refreshKey={refreshKey}
           onSuccess={() => {
             triggerRefresh();
-            setActiveSection('clients');
           }}
           onCancel={() => setActiveSection('clients')}
+          onEditClient={(c) => setEditingClient(c)}
+          onViewProfile={(id) => setProfileClientId(id)}
+          onDataChanged={triggerRefresh}
         />
       )}
 
@@ -226,6 +229,10 @@ function GymPortalApp() {
           client={editingClient}
           onClose={() => setEditingClient(null)}
           onUpdated={() => {
+            setEditingClient(null);
+            triggerRefresh();
+          }}
+          onDeleted={() => {
             setEditingClient(null);
             triggerRefresh();
           }}
