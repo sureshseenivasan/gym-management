@@ -1,0 +1,369 @@
+import crypto from 'crypto';
+import { Router, Request, Response } from 'express';
+import { db } from '../db.ts';
+import {
+  hashPassword,
+  verifyPassword,
+  signAdminToken,
+  sanitizeString,
+  isPlainSafeString,
+} from '../utils/security.ts';
+import { requireAdmin, AuthenticatedRequest } from '../middleware/auth.ts';
+
+const router = Router();
+
+function timingSafeMatch(input: string, secret: string): boolean {
+  const a = crypto.createHash('sha256').update(input).digest();
+  const b = crypto.createHash('sha256').update(secret).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+function sanitizeAdminResponse(admin: {
+  _id: string;
+  username: string;
+  email: string;
+  fullName: string;
+  gymName: string;
+  gymAddress: string;
+  gymPhone: string;
+  currencySymbol: string;
+  avatarUrl?: string;
+  role: 'admin';
+  lastLoginAt?: string;
+  recoveryKeyHash?: string;
+}) {
+  return {
+    _id: admin._id,
+    username: admin.username,
+    email: admin.email,
+    fullName: admin.fullName,
+    gymName: admin.gymName,
+    gymAddress: admin.gymAddress,
+    gymPhone: admin.gymPhone,
+    currencySymbol: admin.currencySymbol || '$',
+    avatarUrl: admin.avatarUrl || '/src/assets/images/gym_admin_avatar_1796550277676.jpg',
+    role: admin.role,
+    lastLoginAt: admin.lastLoginAt,
+    hasRecoveryKey: Boolean(admin.recoveryKeyHash || process.env.ADMIN_RECOVERY_KEY?.trim()),
+  };
+}
+
+router.get('/status', async (_req: Request, res: Response) => {
+  try {
+    const envPassword = process.env.ADMIN_PASSWORD?.trim();
+    const adminCount = await db.countAdmins();
+    const firstAdmin = await db.findFirstAdmin();
+    res.json({
+      needsSetup: !envPassword && adminCount === 0,
+      envConfigured: Boolean(envPassword),
+      dbMode: db.isMongoMode() ? 'mongodb' : 'local-store',
+      gymName: firstAdmin?.gymName || 'IronPulse Athletic Club',
+    });
+  } catch {
+    res.status(500).json({ error: 'Failed to check authentication status' });
+  }
+});
+
+router.post('/setup', async (req: Request, res: Response) => {
+  try {
+    const envPassword = process.env.ADMIN_PASSWORD?.trim();
+    const existingCount = await db.countAdmins();
+    if (envPassword || existingCount > 0) {
+      res.status(409).json({ error: 'Administrator account is already configured.' });
+      return;
+    }
+
+    const { username, email, fullName, gymName, password, recoveryKey } = req.body ?? {};
+    if (![username, email, fullName, password].every(isPlainSafeString)) {
+      res.status(400).json({ error: 'Invalid input types.' });
+      return;
+    }
+
+    const cleanUsername = sanitizeString(username, 50).toLowerCase();
+    const cleanEmail = sanitizeString(email, 120).toLowerCase();
+    const cleanFullName = sanitizeString(fullName, 100);
+    const cleanGymName = sanitizeString(gymName, 100) || 'IronPulse Athletic Club';
+
+    if (cleanUsername.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      res.status(400).json({ error: 'Provide a valid username (min 3 chars) and email address.' });
+      return;
+    }
+    if (typeof password !== 'string' || password.length < 8) {
+      res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+      return;
+    }
+
+    const passwordHash = await hashPassword(password);
+    const cleanRecovery = isPlainSafeString(recoveryKey) ? sanitizeString(recoveryKey, 100) : '';
+    const recoveryKeyHash = cleanRecovery.length >= 6 ? await hashPassword(cleanRecovery) : '';
+
+    const admin = await db.createAdmin({
+      username: cleanUsername,
+      email: cleanEmail,
+      fullName: cleanFullName,
+      gymName: cleanGymName,
+      gymAddress: '420 Foundry Row, Metro District',
+      gymPhone: '+1 (555) 294-8810',
+      currencySymbol: '$',
+      passwordHash,
+      recoveryKeyHash,
+      avatarUrl: '/src/assets/images/gym_admin_avatar_1796550277676.jpg',
+      role: 'admin',
+      lastLoginAt: new Date().toISOString(),
+    });
+
+    const token = signAdminToken({
+      sub: admin._id,
+      username: admin.username,
+      email: admin.email,
+      role: 'admin',
+    });
+
+    res.status(201).json({
+      token,
+      admin: sanitizeAdminResponse(admin),
+    });
+  } catch {
+    res.status(500).json({ error: 'Failed to complete administrator setup' });
+  }
+});
+
+router.post('/login', async (req: Request, res: Response) => {
+  try {
+    const { identifier, password } = req.body ?? {};
+    if (!isPlainSafeString(identifier) || typeof password !== 'string' || !password) {
+      res.status(400).json({ error: 'Username/email and password are required.' });
+      return;
+    }
+
+    const cleanIdentifier = sanitizeString(identifier, 120).toLowerCase();
+    const envPassword = process.env.ADMIN_PASSWORD?.trim();
+
+    if (envPassword) {
+      const envEmail = (process.env.ADMIN_EMAIL?.trim() || 'admin@ironpulse.club').toLowerCase();
+      const envUser = (process.env.ADMIN_USERNAME?.trim() || 'admin').toLowerCase();
+      let admin = await db.findAdminByIdentifier(cleanIdentifier);
+
+      const identifierMatchesEnv = cleanIdentifier === envEmail || cleanIdentifier === envUser;
+      const passwordMatchesEnv = timingSafeMatch(password, envPassword);
+
+      if ((!admin && !identifierMatchesEnv) || !passwordMatchesEnv) {
+        res.status(401).json({ error: 'Invalid administrator credentials.' });
+        return;
+      }
+
+      if (!admin) {
+        admin = await db.createAdmin({
+          username: envUser,
+          email: envEmail,
+          fullName: 'Head Administrator',
+          gymName: 'IronPulse Athletic Club',
+          gymAddress: '420 Foundry Row, Metro District',
+          gymPhone: '+1 (555) 294-8810',
+          currencySymbol: '$',
+          passwordHash: await hashPassword(envPassword),
+          recoveryKeyHash: '',
+          avatarUrl: '/src/assets/images/gym_admin_avatar_1796550277676.jpg',
+          role: 'admin',
+          lastLoginAt: new Date().toISOString(),
+        });
+      } else {
+        await db.updateAdmin(admin._id, { lastLoginAt: new Date().toISOString() });
+      }
+
+      const token = signAdminToken({
+        sub: admin._id,
+        username: admin.username,
+        email: admin.email,
+        role: 'admin',
+      });
+
+      res.json({ token, admin: sanitizeAdminResponse(admin) });
+      return;
+    }
+
+    const admin = await db.findAdminByIdentifier(cleanIdentifier);
+    if (!admin) {
+      res.status(401).json({ error: 'Invalid administrator credentials.' });
+      return;
+    }
+
+    const valid = await verifyPassword(password, admin.passwordHash);
+    if (!valid) {
+      res.status(401).json({ error: 'Invalid administrator credentials.' });
+      return;
+    }
+
+    const updated = (await db.updateAdmin(admin._id, { lastLoginAt: new Date().toISOString() })) || admin;
+
+    const token = signAdminToken({
+      sub: updated._id,
+      username: updated.username,
+      email: updated.email,
+      role: 'admin',
+    });
+
+    res.json({ token, admin: sanitizeAdminResponse(updated) });
+  } catch {
+    res.status(500).json({ error: 'Authentication failed' });
+  }
+});
+
+router.post('/forgot-password', async (req: Request, res: Response) => {
+  try {
+    if (process.env.ADMIN_PASSWORD?.trim()) {
+      res.status(400).json({
+        error: 'Password is managed by the ADMIN_PASSWORD environment secret. Update it in Settings -> Secrets.',
+      });
+      return;
+    }
+
+    const { identifier, recoveryKey, newPassword } = req.body ?? {};
+    if (!isPlainSafeString(identifier) || typeof recoveryKey !== 'string' || typeof newPassword !== 'string') {
+      res.status(400).json({ error: 'Identifier, recovery key, and new password are required.' });
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      res.status(400).json({ error: 'New password must be at least 8 characters long.' });
+      return;
+    }
+
+    const admin = await db.findAdminByIdentifier(sanitizeString(identifier, 120));
+    if (!admin) {
+      res.status(404).json({ error: 'No administrator account matched that username or email.' });
+      return;
+    }
+
+    const envRecovery = process.env.ADMIN_RECOVERY_KEY?.trim();
+    let authorized = false;
+
+    if (envRecovery && timingSafeMatch(recoveryKey, envRecovery)) {
+      authorized = true;
+    } else if (admin.recoveryKeyHash) {
+      authorized = await verifyPassword(recoveryKey, admin.recoveryKeyHash);
+    }
+
+    if (!authorized) {
+      res.status(401).json({
+        error: admin.recoveryKeyHash || envRecovery
+          ? 'Invalid recovery passphrase.'
+          : 'No recovery passphrase is configured for this account.',
+      });
+      return;
+    }
+
+    const newHash = await hashPassword(newPassword);
+    await db.updateAdmin(admin._id, { passwordHash: newHash });
+
+    res.json({ message: 'Administrator password updated successfully. You may now log in.' });
+  } catch {
+    res.status(500).json({ error: 'Password recovery failed' });
+  }
+});
+
+router.get('/me', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const admin = await db.findAdminById(req.admin!.sub);
+    if (!admin) {
+      res.status(404).json({ error: 'Administrator record not found' });
+      return;
+    }
+    res.json({ admin: sanitizeAdminResponse(admin) });
+  } catch {
+    res.status(500).json({ error: 'Failed to load administrator profile' });
+  }
+});
+
+router.put('/profile', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { fullName, gymName, gymAddress, gymPhone, currencySymbol, email, username } = req.body ?? {};
+    const patch: Record<string, string> = {};
+
+    if (isPlainSafeString(fullName) && fullName.trim()) patch.fullName = sanitizeString(fullName, 100);
+    if (isPlainSafeString(gymName) && gymName.trim()) patch.gymName = sanitizeString(gymName, 100);
+    if (isPlainSafeString(gymAddress)) patch.gymAddress = sanitizeString(gymAddress, 200);
+    if (isPlainSafeString(gymPhone)) patch.gymPhone = sanitizeString(gymPhone, 40);
+    if (isPlainSafeString(currencySymbol) && currencySymbol.trim()) {
+      patch.currencySymbol = sanitizeString(currencySymbol, 5);
+    }
+    if (isPlainSafeString(email) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      patch.email = sanitizeString(email, 120).toLowerCase();
+    }
+    if (isPlainSafeString(username) && username.trim().length >= 3) {
+      patch.username = sanitizeString(username, 50).toLowerCase();
+    }
+
+    const updated = await db.updateAdmin(req.admin!.sub, patch);
+    if (!updated) {
+      res.status(404).json({ error: 'Administrator not found' });
+      return;
+    }
+
+    res.json({ admin: sanitizeAdminResponse(updated) });
+  } catch {
+    res.status(500).json({ error: 'Failed to update settings' });
+  }
+});
+
+router.put('/password', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { currentPassword, newPassword, recoveryKey } = req.body ?? {};
+    const admin = await db.findAdminById(req.admin!.sub);
+    if (!admin) {
+      res.status(404).json({ error: 'Administrator not found' });
+      return;
+    }
+
+    if (typeof currentPassword !== 'string' || !currentPassword) {
+      res.status(400).json({ error: 'Current password is required.' });
+      return;
+    }
+
+    const envPassword = process.env.ADMIN_PASSWORD?.trim();
+    const validCurrent = envPassword
+      ? timingSafeMatch(currentPassword, envPassword)
+      : await verifyPassword(currentPassword, admin.passwordHash);
+
+    if (!validCurrent) {
+      res.status(401).json({ error: 'Current password is incorrect.' });
+      return;
+    }
+
+    const patch: Record<string, string> = {};
+    if (typeof newPassword === 'string' && newPassword.length > 0) {
+      if (envPassword) {
+        res.status(400).json({ error: 'Password is controlled by ADMIN_PASSWORD environment variable.' });
+        return;
+      }
+      if (newPassword.length < 8) {
+        res.status(400).json({ error: 'New password must be at least 8 characters long.' });
+        return;
+      }
+      patch.passwordHash = await hashPassword(newPassword);
+    }
+
+    if (typeof recoveryKey === 'string' && recoveryKey.trim().length > 0) {
+      if (recoveryKey.trim().length < 6) {
+        res.status(400).json({ error: 'Recovery key must be at least 6 characters.' });
+        return;
+      }
+      patch.recoveryKeyHash = await hashPassword(recoveryKey.trim());
+    }
+
+    if (Object.keys(patch).length === 0) {
+      res.status(400).json({ error: 'No security updates provided.' });
+      return;
+    }
+
+    const updated = await db.updateAdmin(admin._id, patch);
+    res.json({
+      message: 'Security credentials updated.',
+      admin: sanitizeAdminResponse(updated || admin),
+    });
+  } catch {
+    res.status(500).json({ error: 'Failed to update security credentials' });
+  }
+});
+
+export default router;

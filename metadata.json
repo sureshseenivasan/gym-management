@@ -1,0 +1,6 @@
+{
+  "name": "IronPulse Gym Management",
+  "description": "Admin-only Gym Management System for client memberships, immutable joining and expiry dates, renewals, payments, notifications, and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
