@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express, { Request, Response, NextFunction } from 'express';
+import http from 'http';
 import path from 'path';
 import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
@@ -58,13 +59,18 @@ async function bootstrap() {
     res.status(500).json({ error: 'An unexpected server error occurred.' });
   });
 
+  const httpServer = http.createServer(app);
+
   if (!apiOnly) {
     const isProd = process.env.NODE_ENV === 'production';
     const distDir = path.resolve(process.cwd(), 'dist');
 
     if (!isProd || !fs.existsSync(distDir)) {
       const vite = await createViteServer({
-        server: { middlewareMode: true },
+        server: {
+          middlewareMode: true,
+          ws: { server: httpServer },
+        },
         appType: 'spa',
       });
       app.use(vite.middlewares);
@@ -76,7 +82,7 @@ async function bootstrap() {
     }
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`F and F Gym Admin Server listening on http://0.0.0.0:${PORT}`);
   });
 
