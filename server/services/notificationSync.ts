@@ -1,4 +1,4 @@
-import { db, ClientRecord } from '../db.ts';
+import { db, type ClientRecord } from '../db.ts';
 import { computeMembershipStatus, formatDDMMYYYY, getTodayUTC } from '../utils/dates.ts';
 import { sendClientExpiryAlertOnce } from './messaging.ts';
 

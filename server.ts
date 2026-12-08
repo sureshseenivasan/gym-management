@@ -1,9 +1,8 @@
 import 'dotenv/config';
-import express, { Request, Response, NextFunction } from 'express';
+import express, { type Request, type Response, type NextFunction } from 'express';
 import http from 'http';
 import path from 'path';
 import fs from 'fs';
-import { createServer as createViteServer } from 'vite';
 import { initDatabase } from './server/db.ts';
 import authRoutes from './server/routes/auth.ts';
 import clientRoutes from './server/routes/clients.ts';
@@ -21,8 +20,7 @@ const PORT = apiOnly
   : Number(process.env.PORT || 3000);
 
 async function bootstrap() {
-  await initDatabase();
-  await syncExpiryNotifications();
+  const dbReadyPromise = initDatabase();
 
   const app = express();
   app.set('trust proxy', 1);
@@ -35,6 +33,20 @@ async function bootstrap() {
     next();
   });
 
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ ok: true });
+  });
+
+  // Ensure DB initialization completes before serving API data routes
+  app.use('/api', async (_req: Request, _res: Response, next: NextFunction) => {
+    try {
+      await dbReadyPromise;
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // API Routes
   app.use('/api/auth', authRoutes);
   app.use('/api/clients', clientRoutes);
@@ -44,10 +56,6 @@ async function bootstrap() {
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/reports', reportRoutes);
   app.use('/api/renewals', renewalRoutes);
-
-  app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({ ok: true });
-  });
 
   app.use('/api/*', (_req: Request, res: Response) => {
     res.status(404).json({ error: 'API endpoint not found.' });
@@ -62,10 +70,16 @@ async function bootstrap() {
   const httpServer = http.createServer(app);
 
   if (!apiOnly) {
-    const isProd = process.env.NODE_ENV === 'production';
     const distDir = path.resolve(process.cwd(), 'dist');
+    const isProd =
+      process.env.NODE_ENV === 'production' ||
+      process.env.npm_lifecycle_event === 'start' ||
+      (process.env.NODE_ENV !== 'development' &&
+        process.env.npm_lifecycle_event !== 'dev' &&
+        fs.existsSync(distDir));
 
     if (!isProd || !fs.existsSync(distDir)) {
+      const { createServer: createViteServer } = await import('vite');
       const vite = await createViteServer({
         server: {
           middlewareMode: true,
@@ -82,15 +96,27 @@ async function bootstrap() {
     }
   }
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`F and F Gym Admin Server listening on http://0.0.0.0:${PORT}`);
+  await new Promise<void>((resolve) => {
+    httpServer.listen(PORT, '0.0.0.0', () => {
+      console.log(`F and F Gym Admin Server listening on http://0.0.0.0:${PORT}`);
+      resolve();
+    });
   });
+
+  // Run initial expiry notification sync non-blocking after the port is open
+  dbReadyPromise
+    .then(() => syncExpiryNotifications())
+    .catch((err) => {
+      console.error('Initial expiry alert check failed:', err);
+    });
 
   // Automatically check and dispatch once-only 15-day and 5-day expiry SMS & Email alerts every 30 minutes
   setInterval(() => {
-    syncExpiryNotifications().catch((err) => {
-      console.error('Background expiry alert check failed:', err);
-    });
+    dbReadyPromise
+      .then(() => syncExpiryNotifications())
+      .catch((err) => {
+        console.error('Background expiry alert check failed:', err);
+      });
   }, 30 * 60 * 1000).unref();
 }
 

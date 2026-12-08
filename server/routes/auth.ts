@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { Router, Request, Response } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { db } from '../db.ts';
 import {
   hashPassword,
@@ -8,7 +8,7 @@ import {
   sanitizeString,
   isPlainSafeString,
 } from '../utils/security.ts';
-import { requireAdmin, AuthenticatedRequest } from '../middleware/auth.ts';
+import { requireAdmin, type AuthenticatedRequest } from '../middleware/auth.ts';
 import { sendAdminOtpEmail } from '../services/messaging.ts';
 
 const router = Router();

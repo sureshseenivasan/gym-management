@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
 import mongoose from 'mongoose';
@@ -144,8 +145,8 @@ interface LocalStoreData {
   receiptSeq: number;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), '.data');
-const STORE_PATH = path.join(DATA_DIR, 'gym-store.json');
+let activeDataDir = path.resolve(process.cwd(), '.data');
+let activeStorePath = path.join(activeDataDir, 'gym-store.json');
 
 let useMongo = false;
 let storeCache: LocalStoreData | null = null;
@@ -158,14 +159,38 @@ function toPlain<T>(doc: unknown): T {
   return JSON.parse(JSON.stringify(doc)) as T;
 }
 
+function resolveWritableStoreDir(): void {
+  const candidates = [
+    path.resolve(process.cwd(), '.data'),
+    path.join(os.tmpdir(), 'fandf-gym-data'),
+  ];
+  for (const dir of candidates) {
+    try {
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.accessSync(dir, fs.constants.W_OK);
+      activeDataDir = dir;
+      activeStorePath = path.join(dir, 'gym-store.json');
+      return;
+    } catch {
+      // Try next writable candidate
+    }
+  }
+}
+
 function saveLocalStore(): void {
   if (!storeCache) return;
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(activeDataDir)) {
+      fs.mkdirSync(activeDataDir, { recursive: true });
+    }
+    const tmpPath = `${activeStorePath}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(storeCache, null, 2), 'utf-8');
+    fs.renameSync(tmpPath, activeStorePath);
+  } catch (err) {
+    console.error('Failed to persist local store:', err);
   }
-  const tmpPath = `${STORE_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(storeCache, null, 2), 'utf-8');
-  fs.renameSync(tmpPath, STORE_PATH);
 }
 
 function buildSeedPlans(): Array<Omit<PlanRecord, '_id' | 'createdAt' | 'updatedAt'>> {
@@ -226,7 +251,10 @@ export async function initDatabase(): Promise<{ mode: 'mongodb' | 'local-store' 
 
   if (mongoUri) {
     try {
-      await mongoose.connect(mongoUri);
+      await mongoose.connect(mongoUri, {
+        serverSelectionTimeoutMS: 3000,
+        connectTimeoutMS: 3000,
+      });
       useMongo = true;
       await seedMongoIfEmpty();
       console.log('Connected to MongoDB via Mongoose');
@@ -237,12 +265,10 @@ export async function initDatabase(): Promise<{ mode: 'mongodb' | 'local-store' 
     }
   }
 
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+  resolveWritableStoreDir();
 
-  if (fs.existsSync(STORE_PATH)) {
-    const raw = fs.readFileSync(STORE_PATH, 'utf-8');
+  if (fs.existsSync(activeStorePath)) {
+    const raw = fs.readFileSync(activeStorePath, 'utf-8');
     storeCache = JSON.parse(raw) as LocalStoreData;
     if (!Array.isArray(storeCache.messageLogs)) {
       storeCache.messageLogs = [];

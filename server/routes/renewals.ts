@@ -1,6 +1,6 @@
-import { Router, Response } from 'express';
+import { Router, type Response } from 'express';
 import { db } from '../db.ts';
-import { requireAdmin, AuthenticatedRequest } from '../middleware/auth.ts';
+import { requireAdmin, type AuthenticatedRequest } from '../middleware/auth.ts';
 import { enrichClient } from '../services/notificationSync.ts';
 import { formatDDMMYYYY } from '../utils/dates.ts';
 

@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { ClientRecord, db } from '../db.ts';
+import { type ClientRecord, db } from '../db.ts';
 import { formatDDMMYYYY } from '../utils/dates.ts';
 
 export interface DispatchOutcome {
