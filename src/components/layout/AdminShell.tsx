@@ -75,9 +75,9 @@ export function AdminShell({
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#101622] border-r border-slate-400/10 px-4 py-5">
+    <div className="flex h-full flex-col justify-between bg-[#0A0F1A]/95 backdrop-blur-xl border-r border-slate-300/[0.08] px-4 py-5">
       <div>
-        <div className="px-2 pb-5 border-b border-slate-400/10">
+        <div className="px-2 pb-5 border-b border-slate-300/[0.08]">
           <BrandLogo gymName={admin?.gymName || 'F and F'} />
         </div>
 
@@ -90,10 +90,10 @@ export function AdminShell({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectNav(item.id)}
-                className={`w-full flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`w-full flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150 whitespace-nowrap ${
                   active
-                    ? 'bg-gradient-to-r from-[#38BDF8] to-[#2563EB] text-white font-semibold shadow-md shadow-sky-950/40'
-                    : 'text-slate-300 hover:bg-slate-400/[0.08] hover:text-white'
+                    ? 'bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] text-white font-semibold shadow-md shadow-sky-950/50'
+                    : 'text-slate-300 hover:bg-slate-300/[0.07] hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
@@ -103,7 +103,7 @@ export function AdminShell({
                 {item.id === 'expiring' && unreadCount > 0 && (
                   <span
                     className={`font-mono text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded ${
-                      active ? 'bg-[#08101C]/80 text-[#38BDF8]' : 'bg-amber-500/15 text-amber-300'
+                      active ? 'bg-[#070B12]/80 text-[#38BDF8]' : 'bg-amber-500/15 text-amber-300'
                     }`}
                   >
                     {unreadCount}
@@ -115,7 +115,7 @@ export function AdminShell({
         </nav>
       </div>
 
-      <div className="pt-4 border-t border-slate-400/10">
+      <div className="pt-4 border-t border-slate-300/[0.08]">
         <button
           type="button"
           onClick={logout}
@@ -129,7 +129,7 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-[#F1F5F9] flex">
+    <div className="min-h-screen bg-gym-canvas text-[#F1F5F9] flex">
       {/* Desktop Fixed Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen no-print z-20">
         {sidebarContent}
@@ -139,7 +139,7 @@ export function AdminShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex no-print">
           <div
-            className="fixed inset-0 bg-black/75"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
@@ -148,7 +148,7 @@ export function AdminShell({
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation menu"
-              className="absolute right-3 top-4 z-20 rounded-lg p-1.5 text-slate-400 hover:text-white bg-[#131B29]"
+              className="absolute right-3 top-4 z-20 rounded-lg p-1.5 text-slate-400 hover:text-white bg-[#101827]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -176,7 +176,7 @@ export function AdminShell({
         )}
 
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-[#0B0F17]/95 backdrop-blur border-b border-slate-400/10 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
+        <header className="sticky top-0 z-30 h-16 bg-[#070B12]/80 backdrop-blur-xl border-b border-slate-300/[0.08] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -281,16 +281,6 @@ export function AdminShell({
                 </div>
               )}
             </div>
-
-            {/* Primary Top Bar CTA */}
-            <button
-              type="button"
-              onClick={() => handleSelectNav('add-client')}
-              className="hidden sm:inline-flex items-center gap-2 rounded-lg bg-[#38BDF8] px-3.5 py-2 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC] transition-colors whitespace-nowrap shrink-0"
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>Add Client</span>
-            </button>
 
             {/* Admin Profile */}
             <button

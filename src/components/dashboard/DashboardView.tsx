@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Users,
@@ -14,9 +14,12 @@ import {
   FileBarChart2,
   BellRing,
   Dumbbell,
-  Activity,
+  Search,
+  ChevronRight,
+  User,
 } from 'lucide-react';
-import { DashboardData, NavSection } from '../../types/gym';
+import { ClientItem, DashboardData, NavSection } from '../../types/gym';
+import { apiFetch } from '../../utils/api';
 import { formatCurrency, formatDDMMYYYY } from '../../utils/format';
 import { useAuth } from '../../context/AuthContext';
 import { MembershipStatusBadge } from '../ui/StatusBadge';
@@ -80,26 +83,58 @@ export function DashboardView({
 
   const [logoErr, setLogoErr] = useState(false);
   const [heroImgErr, setHeroImgErr] = useState(false);
-  const [strengthImgErr, setStrengthImgErr] = useState(false);
-  const [cardioImgErr, setCardioImgErr] = useState(false);
+  const [memberSearch, setMemberSearch] = useState('');
+  const [searchResults, setSearchResults] = useState<ClientItem[] | null>(null);
+  const [searchingMembers, setSearchingMembers] = useState(false);
 
   const todayFormatted = useMemo(() => formatDDMMYYYY(new Date()), []);
+
+  useEffect(() => {
+    const q = memberSearch.trim();
+    if (!q) {
+      setSearchResults(null);
+      setSearchingMembers(false);
+      return;
+    }
+
+    let cancelled = false;
+    setSearchingMembers(true);
+    const timer = setTimeout(() => {
+      apiFetch<{ clients: ClientItem[] }>(
+        `/api/clients?search=${encodeURIComponent(q)}&limit=6`
+      )
+        .then((res) => {
+          if (!cancelled) setSearchResults(res.clients);
+        })
+        .catch(() => {
+          if (!cancelled) setSearchResults([]);
+        })
+        .finally(() => {
+          if (!cancelled) setSearchingMembers(false);
+        });
+    }, 180);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [memberSearch]);
 
   if (loading && !data) {
     return (
       <div className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 h-72 rounded-xl border border-slate-400/15 bg-[#131B29] animate-pulse" />
-          <div className="lg:col-span-5 h-72 rounded-xl border border-slate-400/15 bg-[#131B29] animate-pulse" />
+          <div className="lg:col-span-7 h-72 rounded-xl border border-slate-300/10 bg-[#0E1624]/90 animate-pulse" />
+          <div className="lg:col-span-5 h-72 rounded-xl border border-slate-300/10 bg-[#0E1624]/90 animate-pulse" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-xl border border-slate-400/15 bg-[#131B29] animate-pulse" />
+            <div key={i} className="h-28 rounded-xl border border-slate-300/10 bg-[#0E1624]/90 animate-pulse" />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="h-80 rounded-xl border border-slate-400/15 bg-[#131B29] animate-pulse" />
-          <div className="h-80 rounded-xl border border-slate-400/15 bg-[#131B29] animate-pulse" />
+          <div className="h-80 rounded-xl border border-slate-300/10 bg-[#0E1624]/90 animate-pulse" />
+          <div className="h-80 rounded-xl border border-slate-300/10 bg-[#0E1624]/90 animate-pulse" />
         </div>
       </div>
     );
@@ -227,8 +262,8 @@ export function DashboardView({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          className="lg:col-span-7 relative overflow-hidden rounded-xl border border-slate-400/15 bg-[#131B29] p-6 flex flex-col justify-between"
+          transition={{ duration: 0.2 }}
+          className="lg:col-span-7 relative overflow-hidden rounded-2xl border border-slate-300/[0.12] bg-[#0E1624]/95 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] p-6 flex flex-col justify-between"
         >
           {/* Architectural Gym Background Photo + Measured Contrast Scrim */}
           {!heroImgErr ? (
@@ -237,12 +272,12 @@ export function DashboardView({
               alt="F and F architectural strength and conditioning gym floor"
               referrerPolicy="no-referrer"
               onError={() => setHeroImgErr(true)}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
             />
           ) : (
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#162235] via-[#111927] to-[#0B0F17]" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#132238] via-[#0E1624] to-[#070B12]" />
           )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0C121D]/95 via-[#0F1726]/88 to-[#111A2B]/70" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070B12]/95 via-[#0B1322]/90 to-[#0F1B30]/75" />
 
           <div className="relative z-10">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -262,7 +297,7 @@ export function DashboardView({
                 </div>
                 <div className="text-xs text-slate-300">
                   <p className="font-display font-semibold text-white text-sm">
-                    {admin?.gymName || 'F and F'} <span aria-hidden="true">·</span> F &amp; F Enterprises
+                    {admin?.gymName || 'F & F Enterprises'}
                   </p>
                   <p className="text-slate-400 font-mono tabular-nums mt-0.5">
                     Date: {todayFormatted}
@@ -351,8 +386,8 @@ export function DashboardView({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.05 }}
-          className="lg:col-span-5 rounded-xl border border-slate-400/15 bg-[#131B29] p-6 flex flex-col justify-between"
+          transition={{ duration: 0.2, delay: 0.04 }}
+          className="lg:col-span-5 rounded-2xl border border-slate-300/[0.11] bg-[#0E1624]/92 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-6 flex flex-col justify-between"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -495,8 +530,8 @@ export function DashboardView({
               onClick={() => onNavigate(card.target)}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, delay: index * 0.03 }}
-              className="text-left rounded-xl border border-slate-400/15 bg-[#131B29] p-5 hover:border-sky-400/40 hover:bg-[#172133] transition-colors group"
+              transition={{ duration: 0.2, delay: index * 0.025 }}
+              className="text-left rounded-2xl border border-slate-300/[0.11] bg-[#0E1624]/92 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-5 hover:border-sky-400/40 hover:bg-[#131E32]/95 transition-all duration-150 group"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-medium text-slate-400 group-hover:text-slate-200 transition-colors">
@@ -518,7 +553,7 @@ export function DashboardView({
       {/* Row 3: Interactive Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Membership Growth Chart */}
-        <div className="rounded-xl border border-slate-400/15 bg-[#131B29] p-5 sm:p-6">
+        <div className="rounded-2xl border border-slate-300/[0.11] bg-[#0E1624]/92 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
               <h3 className="font-display text-base font-semibold text-white">Membership Growth</h3>
@@ -645,7 +680,7 @@ export function DashboardView({
         </div>
 
         {/* Monthly Revenue Smooth Area Chart */}
-        <div className="rounded-xl border border-slate-400/15 bg-[#131B29] p-5 sm:p-6">
+        <div className="rounded-2xl border border-slate-300/[0.11] bg-[#0E1624]/92 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4 mb-4">
             <div>
               <h3 className="font-display text-base font-semibold text-white">Monthly Revenue Trend</h3>
@@ -781,100 +816,18 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* Row 4: Club Facility & Training Zones Showcase */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        {/* Strength & Weight Training Zone Card */}
-        <div className="group relative overflow-hidden rounded-xl border border-slate-400/15 bg-[#131B29] min-h-[220px] flex flex-col justify-end">
-          {!strengthImgErr ? (
-            <img
-              src="/src/assets/images/club_strength_zone_1796716033153.jpg"
-              alt="F and F Strength and Weight Training Zone"
-              referrerPolicy="no-referrer"
-              onError={() => setStrengthImgErr(true)}
-              className="absolute inset-0 h-full w-full object-cover opacity-65 group-hover:scale-[1.03] transition-transform duration-300"
-            />
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-sky-950/60 via-[#131B29] to-[#0B0F17] flex items-center justify-center">
-              <Dumbbell className="w-12 h-12 text-sky-400/30" />
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-[#0B0F17]/65 to-transparent" />
-
-          <div className="relative z-10 p-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-medium text-[#38BDF8]">
-                Strength Floor <span aria-hidden="true">·</span> Olympic Lifting &amp; Free Weights
-              </p>
-              <h3 className="mt-1 font-display text-xl font-bold text-white">
-                {stats.activeClients.toLocaleString('en-IN')} Active Club Memberships
-              </h3>
-              <p className="mt-1 text-xs text-slate-300 font-mono tabular-nums">
-                Fee collection efficiency at {collectionPct}% across active plans
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('plans')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300/20 bg-[#0E1522]/90 px-3.5 py-2 text-xs font-semibold text-white hover:border-[#38BDF8] hover:text-[#38BDF8] transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>Manage Plans</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Cardio & Performance Studio Card */}
-        <div className="group relative overflow-hidden rounded-xl border border-slate-400/15 bg-[#131B29] min-h-[220px] flex flex-col justify-end">
-          {!cardioImgErr ? (
-            <img
-              src="/src/assets/images/club_cardio_studio_1796716034657.jpg"
-              alt="F and F Cardio and Conditioning Studio"
-              referrerPolicy="no-referrer"
-              onError={() => setCardioImgErr(true)}
-              className="absolute inset-0 h-full w-full object-cover opacity-65 group-hover:scale-[1.03] transition-transform duration-300"
-            />
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-950/60 via-[#131B29] to-[#0B0F17] flex items-center justify-center">
-              <Activity className="w-12 h-12 text-sky-400/30" />
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-[#0B0F17]/65 to-transparent" />
-
-          <div className="relative z-10 p-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-medium text-[#38BDF8]">
-                Conditioning Studio <span aria-hidden="true">·</span> Onboarding &amp; Retention
-              </p>
-              <h3 className="mt-1 font-display text-xl font-bold text-white">
-                {stats.newClientsThisMonth.toLocaleString('en-IN')} New Joiners This Month
-              </h3>
-              <p className="mt-1 text-xs text-slate-300 font-mono tabular-nums">
-                {stats.expiringSoonClients + stats.expiredClients} member
-                {stats.expiringSoonClients + stats.expiredClients === 1 ? '' : 's'} queued for renewal outreach
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('add-client')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3.5 py-2 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC] transition-colors whitespace-nowrap shrink-0"
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>Register Client</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Row 5: Recent Registrations & Attention Queue */}
+      {/* Row 4: Recent Registrations (with Member Profile Lookup) & Attention Queue */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Client Registrations */}
-        <div className="rounded-xl border border-slate-400/15 bg-[#131B29] overflow-hidden flex flex-col">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-400/10">
+        <div className="rounded-2xl border border-slate-300/[0.11] bg-[#0E1624]/92 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] overflow-hidden flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-300/[0.08]">
             <div>
               <h3 className="font-display text-base font-semibold text-white">
-                Recent Client Registrations
+                {memberSearch.trim() ? 'Member Profile Results' : 'Recent Client Registrations'}
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">Latest members onboarded to your club</p>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Click any member name to open their full profile
+              </p>
             </div>
             <button
               type="button"
@@ -886,25 +839,63 @@ export function DashboardView({
             </button>
           </div>
 
-          <div className="divide-y divide-slate-400/10 flex-1">
-            {recentRegistrations.length === 0 ? (
-              <div className="px-6 py-10 text-center space-y-3">
-                <p className="text-sm text-slate-400">No clients registered yet.</p>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('add-client')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-4 py-2 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC]"
-                >
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>Register First Client</span>
-                </button>
-              </div>
-            ) : (
-              recentRegistrations.map((client) => (
+          {/* Inline Member Search Bar */}
+          <div className="px-5 py-3 border-b border-slate-300/[0.07] bg-[#0A101B]/70">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={memberSearch}
+                onChange={(e) => setMemberSearch(e.target.value)}
+                placeholder="Find client by name (e.g. Arumugam), ID, or phone..."
+                className="w-full rounded-lg border border-slate-300/[0.12] bg-[#070B12] pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="divide-y divide-slate-300/[0.07] flex-1">
+            {(() => {
+              const displayedClients = memberSearch.trim()
+                ? searchResults || []
+                : recentRegistrations;
+
+              if (memberSearch.trim() && searchingMembers) {
+                return (
+                  <div className="p-5 space-y-3">
+                    {Array.from({ length: 3 }).map((_, idx) => (
+                      <div key={idx} className="h-12 rounded-lg bg-[#131E32] animate-pulse" />
+                    ))}
+                  </div>
+                );
+              }
+
+              if (displayedClients.length === 0) {
+                return (
+                  <div className="px-6 py-10 text-center space-y-3">
+                    <p className="text-sm text-slate-400">
+                      {memberSearch.trim()
+                        ? `No members matched "${memberSearch.trim()}".`
+                        : 'No clients registered yet.'}
+                    </p>
+                    {!memberSearch.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('add-client')}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-4 py-2 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC]"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>Register First Client</span>
+                      </button>
+                    )}
+                  </div>
+                );
+              }
+
+              return displayedClients.map((client) => (
                 <div
                   key={client._id}
                   onClick={() => onViewClient(client._id)}
-                  className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-400/[0.05] cursor-pointer transition-colors"
+                  className="group px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-sky-400/[0.05] cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {client.profilePhoto ? (
@@ -915,7 +906,7 @@ export function DashboardView({
                         className="w-9 h-9 rounded-lg object-cover border border-slate-300/15 shrink-0"
                       />
                     ) : (
-                      <div className="w-9 h-9 rounded-lg bg-[#1C273A] flex items-center justify-center font-display text-xs font-bold text-[#38BDF8] shrink-0">
+                      <div className="w-9 h-9 rounded-lg bg-[#162238] border border-sky-400/20 flex items-center justify-center font-display text-xs font-bold text-[#38BDF8] shrink-0">
                         {client.fullName
                           .split(' ')
                           .map((p) => p[0])
@@ -925,32 +916,44 @@ export function DashboardView({
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-white truncate">{client.fullName}</p>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onViewClient(client._id);
+                        }}
+                        className="text-left inline-flex items-center gap-1.5 text-sm font-semibold text-white group-hover:text-[#38BDF8] hover:underline decoration-[#38BDF8]/70 underline-offset-4 transition-colors truncate max-w-full"
+                      >
+                        <span className="truncate">{client.fullName}</span>
+                        <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#38BDF8] group-hover:translate-x-0.5 transition-all shrink-0" />
+                      </button>
                       <p className="text-xs text-slate-400 mt-0.5 font-mono tabular-nums truncate">
                         {client.clientId} · {client.planName} · Joined {client.joiningDateFormatted}
                       </p>
                     </div>
                   </div>
-                  <MembershipStatusBadge status={client.membershipStatus} />
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <MembershipStatusBadge status={client.membershipStatus} />
+                  </div>
                 </div>
-              ))
-            )}
+              ));
+            })()}
           </div>
         </div>
 
         {/* Expiring Soon / Recently Expired Action Queue */}
-        <div className="rounded-xl border border-slate-400/15 bg-[#131B29] overflow-hidden flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-400/10">
+        <div className="rounded-2xl border border-slate-300/[0.11] bg-[#0E1624]/92 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] overflow-hidden flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-300/[0.08]">
             <div>
               <h3 className="font-display text-base font-semibold text-white">
                 Renewal Follow-Up Queue
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Clients nearing expiry or requiring immediate renewal
+                Click a member name to inspect profile or renew plan
               </p>
             </div>
 
-            <div className="flex items-center gap-1 rounded-lg border border-slate-400/15 bg-[#0D131E] p-0.5 text-xs">
+            <div className="flex items-center gap-1 rounded-lg border border-slate-300/15 bg-[#090E18] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setAttentionTab('expiring')}
@@ -976,7 +979,7 @@ export function DashboardView({
             </div>
           </div>
 
-          <div className="divide-y divide-slate-400/10 flex-1">
+          <div className="divide-y divide-slate-300/[0.07] flex-1">
             {activeQueue.length === 0 ? (
               <div className="px-6 py-10 text-center space-y-2">
                 <p className="text-sm text-slate-300">
@@ -996,22 +999,46 @@ export function DashboardView({
               activeQueue.map((client) => (
                 <div
                   key={client._id}
-                  className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-400/[0.05] transition-colors"
+                  className="group px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-sky-400/[0.04] transition-colors"
                 >
-                  <div className="min-w-0 cursor-pointer" onClick={() => onViewClient(client._id)}>
-                    <p className="text-sm font-medium text-white truncate">{client.fullName}</p>
+                  <div
+                    className="min-w-0 cursor-pointer flex-1"
+                    onClick={() => onViewClient(client._id)}
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onViewClient(client._id);
+                      }}
+                      className="text-left inline-flex items-center gap-1.5 text-sm font-semibold text-white group-hover:text-[#38BDF8] hover:underline decoration-[#38BDF8]/70 underline-offset-4 transition-colors truncate max-w-full"
+                    >
+                      <span className="truncate">{client.fullName}</span>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#38BDF8] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </button>
                     <p className="text-xs text-slate-400 mt-0.5 font-mono tabular-nums truncate">
                       {client.clientId} · {client.phone} · End {client.membershipEndDateFormatted}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onRenewClient(client._id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/40 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-[#38BDF8] hover:bg-[#38BDF8] hover:text-[#08101C] transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <RefreshCw className="w-3 h-3" />
-                    <span>Renew</span>
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onViewClient(client._id)}
+                      aria-label={`View ${client.fullName} profile`}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300/15 bg-[#121B2D] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-400/40 hover:text-white transition-colors whitespace-nowrap"
+                    >
+                      <User className="w-3 h-3 text-slate-400" />
+                      <span>Profile</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRenewClient(client._id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/40 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-[#38BDF8] hover:bg-[#38BDF8] hover:text-[#08101C] transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Renew</span>
+                    </button>
+                  </div>
                 </div>
               ))
             )}

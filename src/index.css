@@ -1,28 +1,52 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Outfit", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --color-obsidian: #0B0F17;
-  --color-charcoal: #131B29;
+  --color-obsidian: #070B12;
+  --color-charcoal: #0F1726;
   --color-sapphire: #38BDF8;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #0B0F17;
+    background-color: #070B12;
     color: #F1F5F9;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: #070B12;
+    background-image:
+      radial-gradient(ellipse 75% 50% at 85% -10%, rgba(56, 189, 248, 0.09), transparent 60%),
+      radial-gradient(ellipse 65% 50% at 10% 105%, rgba(37, 99, 235, 0.08), transparent 60%);
+    background-attachment: fixed;
+    letter-spacing: 0.005em;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Subtle architectural surface backdrop for main canvas */
+.bg-gym-canvas {
+  background-color: #070B12;
+  background-image:
+    radial-gradient(circle at 82% 8%, rgba(56, 189, 248, 0.085), transparent 42%),
+    radial-gradient(circle at 15% 88%, rgba(37, 99, 235, 0.075), transparent 46%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
 /* Custom subtle dark slate scrollbars */
@@ -32,22 +56,23 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0D131E;
+  background: #090E18;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #243247;
+  background: #223047;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334663;
+  background: #354A6B;
 }
 
 /* Print styling for payment receipts */
 @media print {
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #111111 !important;
   }
   .no-print {

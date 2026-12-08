@@ -154,9 +154,9 @@ export function AdminLoginView() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#0B0F17] text-white grid grid-cols-1 lg:grid-cols-12">
+    <div className="min-h-screen w-full bg-[#070B12] text-white grid grid-cols-1 lg:grid-cols-12">
       {/* Left Atmospheric Gym Visual Panel */}
-      <div className="relative hidden lg:flex lg:col-span-7 flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-[#101622] p-12">
+      <div className="relative hidden lg:flex lg:col-span-7 flex-col justify-between overflow-hidden border-r border-slate-300/[0.08] bg-[#0A0F1A] p-12">
         {!imgError ? (
           <img
             src="/src/assets/images/gym_login_hero_1796550279807.jpg"
@@ -166,9 +166,9 @@ export function AdminLoginView() {
             className="absolute inset-0 h-full w-full object-cover opacity-55"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#1b1b1b] via-[#121212] to-[#0c0c0c]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#132238] via-[#0E1624] to-[#070B12]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-[#0B0F17]/60 to-[#0B0F17]/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070B12] via-[#070B12]/65 to-[#070B12]/45" />
 
         <div className="relative z-10">
           <BrandLogo gymName={status?.gymName || 'F and F'} />
@@ -203,7 +203,7 @@ export function AdminLoginView() {
       </div>
 
       {/* Right Authentication Form Panel */}
-      <div className="lg:col-span-5 flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-14 bg-[#0B0F17]">
+      <div className="lg:col-span-5 flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-14 bg-gym-canvas">
         <div className="w-full max-w-md mx-auto">
           <div className="lg:hidden mb-8">
             <BrandLogo gymName={status?.gymName || 'F and F'} />
