@@ -234,7 +234,7 @@ export function AdminShell({
                               className={`text-xs font-semibold ${
                                 n.category === 'expired'
                                   ? 'text-red-400'
-                                  : n.category === 'expiring_1d'
+                                  : n.category === 'expiring_1d' || n.category === 'expiring_5d'
                                     ? 'text-amber-300'
                                     : 'text-[#B6FF00]'
                               }`}

@@ -15,7 +15,7 @@ export function SettingsView() {
   const [gymName, setGymName] = useState(admin?.gymName || '');
   const [gymAddress, setGymAddress] = useState(admin?.gymAddress || '');
   const [gymPhone, setGymPhone] = useState(admin?.gymPhone || '');
-  const [currencySymbol, setCurrencySymbol] = useState(admin?.currencySymbol || '$');
+  const [currencySymbol, setCurrencySymbol] = useState('₹');
   const [savingProfile, setSavingProfile] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
@@ -105,14 +105,11 @@ export function SettingsView() {
           <div>
             <label className="block text-xs font-medium text-zinc-300 mb-1.5">Currency Symbol</label>
             <select
-              value={currencySymbol}
-              onChange={(e) => setCurrencySymbol(e.target.value)}
+              value="₹"
+              onChange={() => setCurrencySymbol('₹')}
               className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
             >
-              <option value="$">$ (USD)</option>
               <option value="₹">₹ (INR)</option>
-              <option value="€">€ (EUR)</option>
-              <option value="£">£ (GBP)</option>
             </select>
           </div>
           <div>

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Lock, ArrowLeft, ShieldCheck, KeyRound } from 'lucide-react';
+import { Eye, EyeOff, Lock, ArrowLeft, ShieldCheck, KeyRound, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { apiFetch } from '../../utils/api';
 import { BrandLogo } from '../ui/BrandLogo';
 
 type AuthMode = 'login' | 'forgot' | 'setup';
+type ForgotMethod = 'otp' | 'recoveryKey';
 
 export function AdminLoginView() {
   const { status, login, setupAdmin } = useAuth();
@@ -28,8 +29,12 @@ export function AdminLoginView() {
   const [setupPassword, setSetupPassword] = useState('');
   const [setupRecoveryKey, setSetupRecoveryKey] = useState('');
 
-  // Forgot password fields
+  // Forgot password fields (Email OTP primary + Recovery Key fallback)
+  const [forgotMethod, setForgotMethod] = useState<ForgotMethod>('otp');
   const [resetIdentifier, setResetIdentifier] = useState('');
+  const [otpRequested, setOtpRequested] = useState(false);
+  const [otpInfoMsg, setOtpInfoMsg] = useState('');
+  const [otpCode, setOtpCode] = useState('');
   const [recoveryKey, setRecoveryKey] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -74,7 +79,56 @@ export function AdminLoginView() {
     }
   }
 
-  async function handleForgotPassword(e: React.FormEvent) {
+  async function handleRequestOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg('');
+    setSubmitting(true);
+    try {
+      const res = await apiFetch<{ message: string; maskedEmail: string; deliveryMode: string }>(
+        '/api/auth/forgot-password/request-otp',
+        {
+          method: 'POST',
+          body: JSON.stringify({ identifier: resetIdentifier }),
+        }
+      );
+      setOtpRequested(true);
+      setOtpInfoMsg(res.message);
+      showToast(`OTP dispatched to ${res.maskedEmail}.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Could not send OTP.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleResetWithOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg('');
+    setSubmitting(true);
+    try {
+      const res = await apiFetch<{ message: string }>('/api/auth/forgot-password/reset-with-otp', {
+        method: 'POST',
+        body: JSON.stringify({
+          identifier: resetIdentifier,
+          otp: otpCode,
+          newPassword,
+        }),
+      });
+      showToast(res.message);
+      setMode('login');
+      setIdentifier(resetIdentifier);
+      setOtpRequested(false);
+      setOtpCode('');
+      setOtpInfoMsg('');
+      setNewPassword('');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'OTP verification failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleForgotWithKey(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg('');
     setSubmitting(true);
@@ -260,15 +314,14 @@ export function AdminLoginView() {
 
                 <div>
                   <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    Recovery Passphrase (for Forgot Password)
+                    Recovery Passphrase (optional backup)
                   </label>
                   <input
                     type="password"
-                    required
                     minLength={6}
                     value={setupRecoveryKey}
                     onChange={(e) => setSetupRecoveryKey(e.target.value)}
-                    placeholder="Min 6 characters for password reset"
+                    placeholder="Min 6 characters for backup recovery"
                     className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
                   />
                 </div>
@@ -329,6 +382,9 @@ export function AdminLoginView() {
                       type="button"
                       onClick={() => {
                         setErrorMsg('');
+                        setOtpRequested(false);
+                        setOtpInfoMsg('');
+                        setForgotMethod('otp');
                         setMode('forgot');
                       }}
                       className="text-xs font-medium text-[#B6FF00] hover:underline"
@@ -375,6 +431,8 @@ export function AdminLoginView() {
                 type="button"
                 onClick={() => {
                   setErrorMsg('');
+                  setOtpRequested(false);
+                  setOtpInfoMsg('');
                   setMode('login');
                 }}
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white mb-5"
@@ -384,12 +442,20 @@ export function AdminLoginView() {
               </button>
 
               <div className="flex items-center gap-2 text-xs font-medium text-[#B6FF00] mb-2">
-                <KeyRound className="w-4 h-4" />
-                <span>Account Recovery</span>
+                {forgotMethod === 'otp' ? (
+                  <Mail className="w-4 h-4" />
+                ) : (
+                  <KeyRound className="w-4 h-4" />
+                )}
+                <span>
+                  {forgotMethod === 'otp' ? 'Email OTP Password Reset' : 'Recovery Passphrase Reset'}
+                </span>
               </div>
               <h2 className="font-display text-2xl font-bold text-white">Reset Admin Password</h2>
               <p className="mt-2 text-sm text-zinc-400">
-                Verify your administrator username or email together with your configured recovery passphrase.
+                {forgotMethod === 'otp'
+                  ? 'Enter your administrator username or email to receive a 6-digit OTP on your registered admin email.'
+                  : 'Verify your administrator username or email together with your configured recovery passphrase.'}
               </p>
 
               {errorMsg && (
@@ -398,68 +464,194 @@ export function AdminLoginView() {
                 </div>
               )}
 
-              <form onSubmit={handleForgotPassword} className="mt-6 space-y-4">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    Username or Email
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={resetIdentifier}
-                    onChange={(e) => setResetIdentifier(e.target.value)}
-                    placeholder="admin@fandf.club"
-                    className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
-                  />
+              {otpInfoMsg && forgotMethod === 'otp' && (
+                <div className="mt-5 rounded-lg border border-[#B6FF00]/30 bg-[#B6FF00]/10 px-4 py-3 text-xs text-zinc-200 leading-relaxed">
+                  {otpInfoMsg}
                 </div>
+              )}
 
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    Recovery Passphrase
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={recoveryKey}
-                    onChange={(e) => setRecoveryKey(e.target.value)}
-                    placeholder="Enter recovery passphrase"
-                    className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
-                  />
-                </div>
+              {forgotMethod === 'otp' ? (
+                !otpRequested ? (
+                  <form onSubmit={handleRequestOtp} className="mt-6 space-y-4">
+                    <div>
+                      <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Admin Username or Email
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={resetIdentifier}
+                        onChange={(e) => setResetIdentifier(e.target.value)}
+                        placeholder="admin or admin@fandf.club"
+                        className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+                      />
+                    </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    New Password (min 8 chars)
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showNewPassword ? 'text' : 'password'}
-                      required
-                      minLength={8}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="Enter new password"
-                      className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 pr-11 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
-                    />
                     <button
-                      type="button"
-                      onClick={() => setShowNewPassword((v) => !v)}
-                      aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1"
+                      type="submit"
+                      disabled={submitting}
+                      className="w-full rounded-lg bg-[#B6FF00] px-4 py-3 text-sm font-semibold text-[#111111] hover:bg-[#c8ff3d] transition-colors disabled:opacity-60"
                     >
-                      {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {submitting ? 'Sending OTP...' : 'Send OTP to Admin Mail'}
                     </button>
-                  </div>
-                </div>
+                  </form>
+                ) : (
+                  <form onSubmit={handleResetWithOtp} className="mt-6 space-y-4">
+                    <div>
+                      <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Admin Username or Email
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={resetIdentifier}
+                        onChange={(e) => setResetIdentifier(e.target.value)}
+                        className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                      />
+                    </div>
 
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-xs font-medium text-zinc-300">
+                          6-Digit Email OTP
+                        </label>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={handleRequestOtp}
+                          className="text-xs font-medium text-[#B6FF00] hover:underline disabled:opacity-50"
+                        >
+                          Resend OTP
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        required
+                        inputMode="numeric"
+                        pattern="\d{6}"
+                        maxLength={6}
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        placeholder="Enter 6-digit OTP"
+                        className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 font-mono text-base tracking-[0.35em] text-white placeholder:tracking-normal placeholder:text-sm placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                        New Password (min 8 chars)
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showNewPassword ? 'text' : 'password'}
+                          required
+                          minLength={8}
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          placeholder="Enter new password"
+                          className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 pr-11 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPassword((v) => !v)}
+                          aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1"
+                        >
+                          {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="w-full rounded-lg bg-[#B6FF00] px-4 py-3 text-sm font-semibold text-[#111111] hover:bg-[#c8ff3d] transition-colors disabled:opacity-60"
+                    >
+                      {submitting ? 'Verifying OTP...' : 'Verify OTP & Update Password'}
+                    </button>
+                  </form>
+                )
+              ) : (
+                <form onSubmit={handleForgotWithKey} className="mt-6 space-y-4">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      Username or Email
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={resetIdentifier}
+                      onChange={(e) => setResetIdentifier(e.target.value)}
+                      placeholder="admin@fandf.club"
+                      className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      Recovery Passphrase
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={recoveryKey}
+                      onChange={(e) => setRecoveryKey(e.target.value)}
+                      placeholder="Enter recovery passphrase"
+                      className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      New Password (min 8 chars)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showNewPassword ? 'text' : 'password'}
+                        required
+                        minLength={8}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="Enter new password"
+                        className="w-full rounded-lg border border-white/10 bg-[#1B1B1B] px-3.5 py-2.5 pr-11 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPassword((v) => !v)}
+                        aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1"
+                      >
+                        {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full rounded-lg bg-[#B6FF00] px-4 py-3 text-sm font-semibold text-[#111111] hover:bg-[#c8ff3d] transition-colors disabled:opacity-60"
+                  >
+                    {submitting ? 'Updating Password...' : 'Reset Password'}
+                  </button>
+                </form>
+              )}
+
+              <div className="mt-4 text-center">
                 <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full rounded-lg bg-[#B6FF00] px-4 py-3 text-sm font-semibold text-[#111111] hover:bg-[#c8ff3d] transition-colors disabled:opacity-60"
+                  type="button"
+                  onClick={() => {
+                    setErrorMsg('');
+                    setOtpInfoMsg('');
+                    setOtpRequested(false);
+                    setForgotMethod((m) => (m === 'otp' ? 'recoveryKey' : 'otp'));
+                  }}
+                  className="text-xs text-zinc-400 hover:text-white underline"
                 >
-                  {submitting ? 'Updating Password...' : 'Reset Password'}
+                  {forgotMethod === 'otp'
+                    ? 'Use Recovery Passphrase instead'
+                    : 'Use Admin Email OTP instead'}
                 </button>
-              </form>
+              </div>
             </div>
           )}
 

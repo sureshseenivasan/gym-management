@@ -9,8 +9,30 @@ import {
   isPlainSafeString,
 } from '../utils/security.ts';
 import { requireAdmin, AuthenticatedRequest } from '../middleware/auth.ts';
+import { sendAdminOtpEmail } from '../services/messaging.ts';
 
 const router = Router();
+
+interface OtpEntry {
+  salt: string;
+  hashHex: string;
+  expiresAt: number;
+  requestedAt: number;
+  attempts: number;
+}
+
+const adminOtpStore = new Map<string, OtpEntry>();
+
+function hashOtp(otp: string, salt: string): string {
+  return crypto.createHmac('sha256', salt).update(otp).digest('hex');
+}
+
+function maskEmailAddress(email: string): string {
+  const [local, domain] = email.split('@');
+  if (!local || !domain) return '***';
+  const visible = local.slice(0, Math.min(2, local.length));
+  return `${visible}***@${domain}`;
+}
 
 function timingSafeMatch(input: string, secret: string): boolean {
   const a = crypto.createHash('sha256').update(input).digest();
@@ -40,7 +62,7 @@ function sanitizeAdminResponse(admin: {
     gymName: admin.gymName,
     gymAddress: admin.gymAddress,
     gymPhone: admin.gymPhone,
-    currencySymbol: admin.currencySymbol || '$',
+    currencySymbol: admin.currencySymbol || '₹',
     avatarUrl: admin.avatarUrl || '/src/assets/images/gym_admin_avatar_1796550277676.jpg',
     role: admin.role,
     lastLoginAt: admin.lastLoginAt,
@@ -104,7 +126,7 @@ router.post('/setup', async (req: Request, res: Response) => {
       gymName: cleanGymName,
       gymAddress: '420 Foundry Row, Metro District',
       gymPhone: '+1 (555) 294-8810',
-      currencySymbol: '$',
+      currencySymbol: '₹',
       passwordHash,
       recoveryKeyHash,
       avatarUrl: '/src/assets/images/gym_admin_avatar_1796550277676.jpg',
@@ -160,7 +182,7 @@ router.post('/login', async (req: Request, res: Response) => {
           gymName: 'F and F',
           gymAddress: '420 Foundry Row, Metro District',
           gymPhone: '+1 (555) 294-8810',
-          currencySymbol: '$',
+          currencySymbol: '₹',
           passwordHash: await hashPassword(envPassword),
           recoveryKeyHash: '',
           avatarUrl: '/src/assets/images/gym_admin_avatar_1796550277676.jpg',
@@ -206,6 +228,137 @@ router.post('/login', async (req: Request, res: Response) => {
     res.json({ token, admin: sanitizeAdminResponse(updated) });
   } catch {
     res.status(500).json({ error: 'Authentication failed' });
+  }
+});
+
+router.post('/forgot-password/request-otp', async (req: Request, res: Response) => {
+  try {
+    if (process.env.ADMIN_PASSWORD?.trim()) {
+      res.status(400).json({
+        error: 'Password is managed by the ADMIN_PASSWORD environment secret. Update it in Settings -> Secrets.',
+      });
+      return;
+    }
+
+    const { identifier } = req.body ?? {};
+    if (!isPlainSafeString(identifier) || !identifier.trim()) {
+      res.status(400).json({ error: 'Administrator username or email is required.' });
+      return;
+    }
+
+    const admin = await db.findAdminByIdentifier(sanitizeString(identifier, 120));
+    if (!admin) {
+      res.status(404).json({ error: 'No administrator account matched that username or email.' });
+      return;
+    }
+
+    const now = Date.now();
+    const existing = adminOtpStore.get(admin._id);
+    if (existing && now - existing.requestedAt < 30_000) {
+      const waitSec = Math.ceil((30_000 - (now - existing.requestedAt)) / 1000);
+      res.status(429).json({ error: `Please wait ${waitSec}s before requesting another OTP.` });
+      return;
+    }
+
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    const salt = crypto.randomBytes(16).toString('hex');
+    adminOtpStore.set(admin._id, {
+      salt,
+      hashHex: hashOtp(otp, salt),
+      expiresAt: now + 10 * 60 * 1000,
+      requestedAt: now,
+      attempts: 0,
+    });
+
+    const outcome = await sendAdminOtpEmail({
+      adminEmail: admin.email,
+      adminName: admin.fullName,
+      gymName: admin.gymName,
+      otp,
+    });
+
+    const maskedEmail = maskEmailAddress(admin.email);
+    res.json({
+      message:
+        outcome.status === 'sent'
+          ? `A 6-digit OTP has been sent to ${maskedEmail}.`
+          : `A 6-digit OTP verification request has been generated for ${maskedEmail}.`,
+      maskedEmail,
+      deliveryMode: outcome.status,
+    });
+  } catch {
+    res.status(500).json({ error: 'Failed to generate password reset OTP.' });
+  }
+});
+
+router.post('/forgot-password/reset-with-otp', async (req: Request, res: Response) => {
+  try {
+    if (process.env.ADMIN_PASSWORD?.trim()) {
+      res.status(400).json({
+        error: 'Password is managed by the ADMIN_PASSWORD environment secret. Update it in Settings -> Secrets.',
+      });
+      return;
+    }
+
+    const { identifier, otp, newPassword } = req.body ?? {};
+    if (!isPlainSafeString(identifier) || typeof otp !== 'string' || typeof newPassword !== 'string') {
+      res.status(400).json({ error: 'Identifier, 6-digit OTP, and new password are required.' });
+      return;
+    }
+
+    const cleanOtp = otp.trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      res.status(400).json({ error: 'OTP must be a valid 6-digit numeric code.' });
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      res.status(400).json({ error: 'New password must be at least 8 characters long.' });
+      return;
+    }
+
+    const admin = await db.findAdminByIdentifier(sanitizeString(identifier, 120));
+    if (!admin) {
+      res.status(404).json({ error: 'No administrator account matched that username or email.' });
+      return;
+    }
+
+    const entry = adminOtpStore.get(admin._id);
+    if (!entry) {
+      res.status(400).json({ error: 'No active OTP found. Please request a new OTP code.' });
+      return;
+    }
+
+    if (Date.now() > entry.expiresAt) {
+      adminOtpStore.delete(admin._id);
+      res.status(400).json({ error: 'OTP has expired. Please request a new verification code.' });
+      return;
+    }
+
+    const candidateHex = hashOtp(cleanOtp, entry.salt);
+    const matches = crypto.timingSafeEqual(
+      Buffer.from(candidateHex, 'hex'),
+      Buffer.from(entry.hashHex, 'hex')
+    );
+
+    if (!matches) {
+      entry.attempts += 1;
+      if (entry.attempts >= 5) {
+        adminOtpStore.delete(admin._id);
+        res.status(401).json({ error: 'Too many invalid OTP attempts. Please request a new OTP.' });
+        return;
+      }
+      res.status(401).json({ error: `Invalid OTP code (${5 - entry.attempts} attempts remaining).` });
+      return;
+    }
+
+    adminOtpStore.delete(admin._id);
+    const newHash = await hashPassword(newPassword);
+    await db.updateAdmin(admin._id, { passwordHash: newHash });
+
+    res.json({ message: 'OTP verified. Administrator password updated successfully.' });
+  } catch {
+    res.status(500).json({ error: 'Failed to verify OTP and update password.' });
   }
 });
 
@@ -284,8 +437,8 @@ router.put('/profile', requireAdmin, async (req: AuthenticatedRequest, res: Resp
     if (isPlainSafeString(gymName) && gymName.trim()) patch.gymName = sanitizeString(gymName, 100);
     if (isPlainSafeString(gymAddress)) patch.gymAddress = sanitizeString(gymAddress, 200);
     if (isPlainSafeString(gymPhone)) patch.gymPhone = sanitizeString(gymPhone, 40);
-    if (isPlainSafeString(currencySymbol) && currencySymbol.trim()) {
-      patch.currencySymbol = sanitizeString(currencySymbol, 5);
+    if (currencySymbol !== undefined) {
+      patch.currencySymbol = '₹';
     }
     if (isPlainSafeString(email) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       patch.email = sanitizeString(email, 120).toLowerCase();

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { X, RefreshCw, Edit3, Phone, Mail, MapPin, ShieldAlert, Calendar } from 'lucide-react';
+import { X, RefreshCw, Edit3, Phone, Mail, MapPin, ShieldAlert, Calendar, Send } from 'lucide-react';
 import { ClientItem, MembershipHistoryItem, PaymentItem } from '../../types/gym';
 import { apiFetch } from '../../utils/api';
 import { formatCurrency } from '../../utils/format';
+import { useToast } from '../../context/ToastContext';
 import { MembershipStatusBadge, PaymentStatusBadge } from '../ui/StatusBadge';
 
 interface ClientProfileModalProps {
@@ -20,10 +21,13 @@ export function ClientProfileModal({
   onEdit,
   onRenew,
 }: ClientProfileModalProps) {
+  const { showToast } = useToast();
   const [client, setClient] = useState<ClientItem | null>(null);
   const [history, setHistory] = useState<MembershipHistoryItem[]>([]);
   const [payments, setPayments] = useState<PaymentItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sendingMsg, setSendingMsg] = useState(false);
+  const [sendingExpiry, setSendingExpiry] = useState(false);
   const [imgErr, setImgErr] = useState(false);
 
   useEffect(() => {
@@ -105,7 +109,45 @@ export function ClientProfileModal({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={sendingMsg}
+                  onClick={async () => {
+                    setSendingMsg(true);
+                    try {
+                      await apiFetch(`/api/clients/${client._id}/send-confirmation`, { method: 'POST' });
+                      showToast(`Booking Email & SMS sent to ${client.fullName}.`);
+                    } catch {
+                      showToast('Failed to dispatch confirmation message.', 'error');
+                    } finally {
+                      setSendingMsg(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#222222] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 disabled:opacity-60"
+                >
+                  <Send className="w-3.5 h-3.5 text-[#B6FF00]" />
+                  <span>{sendingMsg ? 'Sending...' : 'Booking Email/SMS'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={sendingExpiry}
+                  onClick={async () => {
+                    setSendingExpiry(true);
+                    try {
+                      await apiFetch(`/api/clients/${client._id}/send-expiry-alert`, { method: 'POST' });
+                      showToast(`Expiry alert Email & SMS sent to ${client.fullName}.`);
+                    } catch {
+                      showToast('Failed to dispatch expiry alert.', 'error');
+                    } finally {
+                      setSendingExpiry(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#B6FF00]/40 bg-[#B6FF00]/10 px-3 py-2 text-xs font-medium text-[#B6FF00] hover:bg-[#B6FF00]/20 disabled:opacity-60"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{sendingExpiry ? 'Sending...' : 'Expiry Alert'}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => onEdit(client)}

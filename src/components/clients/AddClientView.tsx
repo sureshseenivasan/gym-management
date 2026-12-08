@@ -8,7 +8,6 @@ import {
   Edit3,
   Trash2,
   Eye,
-  Calculator,
 } from 'lucide-react';
 import { ClientItem, MembershipPlan, PaymentMethod, PaymentStatus } from '../../types/gym';
 import { apiFetch } from '../../utils/api';
@@ -26,6 +25,30 @@ interface AddClientViewProps {
   onEditClient: (client: ClientItem) => void;
   onViewProfile: (clientId: string) => void;
   onDataChanged: () => void;
+}
+
+function getTodayInputDate(): string {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function calculateCalendarEndDDMMYYYY(joinIsoDate: string, durationMonths: number): string {
+  if (!joinIsoDate || !durationMonths) return 'Select plan & join date';
+  const parts = joinIsoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return 'Invalid date';
+  const [startYear, startMonth1, startDay] = parts;
+  const startMonth = startMonth1 - 1;
+  const totalMonths = startMonth + durationMonths;
+  const targetYear = startYear + Math.floor(totalMonths / 12);
+  const targetMonth = ((totalMonths % 12) + 12) % 12;
+  const daysInTarget = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(startDay, daysInTarget);
+  const dd = String(clampedDay).padStart(2, '0');
+  const mm = String(targetMonth + 1).padStart(2, '0');
+  return `${dd}-${mm}-${targetYear}`;
 }
 
 export function AddClientView({
@@ -47,17 +70,17 @@ export function AddClientView({
   const [gender, setGender] = useState<'Male' | 'Female' | 'Other'>('Male');
   const [age, setAge] = useState('25');
   const [address, setAddress] = useState('');
-  const [planId, setPlanId] = useState(activePlans[0]?._id || plans[0]?._id || '');
+  const [emergencyContact, setEmergencyContact] = useState('');
 
-  // Manual dates: intentionally empty by default so admin sets them explicitly
-  const [joiningDate, setJoiningDate] = useState('');
-  const [membershipEndDate, setMembershipEndDate] = useState('');
+  // Plan & Dates (placed at bottom near plans)
+  const [planId, setPlanId] = useState(activePlans[0]?._id || plans[0]?._id || '');
+  const [joiningDate, setJoiningDate] = useState(getTodayInputDate);
+  const [endDateFormatted, setEndDateFormatted] = useState('');
 
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('Paid');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Card');
   const [paidAmount, setPaidAmount] = useState('');
   const [transactionId, setTransactionId] = useState('');
-  const [emergencyContact, setEmergencyContact] = useState('');
   const [profilePhoto, setProfilePhoto] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -79,8 +102,31 @@ export function AddClientView({
     const selected = plans.find((p) => p._id === planId);
     if (selected) {
       setPaidAmount(String(selected.price));
+      if (joiningDate) {
+        setEndDateFormatted(calculateCalendarEndDDMMYYYY(joiningDate, selected.durationMonths));
+      }
     }
-  }, [planId, plans]);
+  }, [planId, joiningDate, plans]);
+
+  // Keep server-computed end date synced whenever plan or editable joining date changes
+  useEffect(() => {
+    if (!planId || !joiningDate) return;
+    let cancelled = false;
+    apiFetch<{ membershipEndDateFormatted: string }>(
+      `/api/clients/preview-dates?planId=${encodeURIComponent(planId)}&joiningDate=${encodeURIComponent(
+        joiningDate
+      )}`
+    )
+      .then((res) => {
+        if (!cancelled) {
+          setEndDateFormatted(res.membershipEndDateFormatted);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [planId, joiningDate]);
 
   const loadClients = useCallback(async () => {
     setClientsLoading(true);
@@ -97,22 +143,6 @@ export function AddClientView({
   useEffect(() => {
     loadClients();
   }, [loadClients, refreshKey]);
-
-  async function handleAutoCalculateEndDate() {
-    if (!planId) return;
-    if (!joiningDate) {
-      showToast('Please select a Joining Date first.', 'info');
-      return;
-    }
-    try {
-      const res = await apiFetch<{ membershipEndDate: string }>(
-        `/api/clients/preview-dates?planId=${encodeURIComponent(planId)}&joiningDate=${encodeURIComponent(joiningDate)}`
-      );
-      setMembershipEndDate(res.membershipEndDate.slice(0, 10));
-    } catch {
-      showToast('Failed to calculate end date from plan.', 'error');
-    }
-  }
 
   function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -141,12 +171,11 @@ export function AddClientView({
     setGender('Male');
     setAge('25');
     setAddress('');
-    setJoiningDate('');
-    setMembershipEndDate('');
+    setEmergencyContact('');
+    setJoiningDate(getTodayInputDate());
     setPaymentStatus('Paid');
     setPaymentMethod('Card');
     setTransactionId('');
-    setEmergencyContact('');
     setProfilePhoto('');
   }
 
@@ -154,18 +183,17 @@ export function AddClientView({
     e.preventDefault();
     setErrorMsg('');
 
-    if (!joiningDate || !membershipEndDate) {
-      setErrorMsg('Please set both Joining Date and Membership End Date.');
-      return;
-    }
-    if (membershipEndDate < joiningDate) {
-      setErrorMsg('Membership End Date cannot be earlier than Joining Date.');
+    if (!joiningDate) {
+      setErrorMsg('Please select a Joining Date.');
       return;
     }
 
     setSubmitting(true);
     try {
-      await apiFetch('/api/clients', {
+      const res = await apiFetch<{
+        client: ClientItem;
+        messaging?: { email?: { status: string }; sms?: { status: string } };
+      }>('/api/clients', {
         method: 'POST',
         body: JSON.stringify({
           fullName,
@@ -176,7 +204,6 @@ export function AddClientView({
           address,
           planId,
           joiningDate,
-          membershipEndDate,
           paymentStatus,
           paymentMethod,
           paidAmount: paymentStatus === 'Partial' ? Number(paidAmount) : undefined,
@@ -185,7 +212,13 @@ export function AddClientView({
           profilePhoto,
         }),
       });
-      showToast(`${fullName} registered. Dates are now locked.`);
+      const emailDelivered = res.messaging?.email?.status === 'sent';
+      const smsDelivered = res.messaging?.sms?.status === 'sent';
+      showToast(
+        emailDelivered || smsDelivered
+          ? `${res.client.fullName} booked! Confirmation Email & SMS sent.`
+          : `${res.client.fullName} booked! Confirmation Email & SMS logged (dates locked).`
+      );
       resetForm();
       onSuccess();
       loadClients();
@@ -230,7 +263,7 @@ export function AddClientView({
           </button>
           <h2 className="font-display text-2xl font-bold text-white">New Client Registration</h2>
           <p className="text-sm text-zinc-400 mt-1">
-            Set Joining Date and Membership End Date manually below. Once saved, both dates become permanently non-editable.
+            Enter client details, pick a membership plan below to auto-fix the end date, and send booking confirmation via Email &amp; SMS.
           </p>
         </div>
       </div>
@@ -245,9 +278,9 @@ export function AddClientView({
         onSubmit={handleSubmit}
         className="rounded-xl border border-white/[0.08] bg-[#181818] p-6 sm:p-8 space-y-6"
       >
-        {/* Client ID + Manual Joining & End Dates */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-6 border-b border-white/[0.08]">
-          <div>
+        {/* Client ID + Personal Details */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="sm:col-span-2">
             <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 mb-1.5">
               <Lock className="w-3.5 h-3.5 text-[#B6FF00]" />
               <span>Client ID (Auto Generated)</span>
@@ -256,64 +289,11 @@ export function AddClientView({
               type="text"
               readOnly
               disabled
-              value="Auto-assigned (GYM-XXXX)"
-              className="w-full rounded-lg border border-white/[0.06] bg-[#121212] px-3.5 py-2.5 font-mono text-xs text-zinc-400 cursor-not-allowed"
+              value="Auto-assigned on save (GYM-XXXX)"
+              className="w-full sm:max-w-xs rounded-lg border border-white/[0.06] bg-[#121212] px-3.5 py-2.5 font-mono text-xs text-zinc-400 cursor-not-allowed"
             />
           </div>
 
-          <div>
-            <label htmlFor="manual-joining-date" className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 mb-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#B6FF00]" />
-              <span>Joining Date *</span>
-            </label>
-            <input
-              id="manual-joining-date"
-              type="date"
-              required
-              value={joiningDate}
-              onChange={(e) => setJoiningDate(e.target.value)}
-              className="w-full rounded-lg border border-white/15 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none [color-scheme:dark]"
-            />
-            <p className="mt-1 text-[11px] text-zinc-500 font-mono tabular-nums">
-              {joiningDate ? `Saved as: ${formatDDMMYYYY(joiningDate)}` : 'Select joining date manually'}
-            </p>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <label htmlFor="manual-end-date" className="flex items-center gap-1.5 text-xs font-medium text-zinc-300">
-                <Calendar className="w-3.5 h-3.5 text-[#B6FF00]" />
-                <span>Membership End Date *</span>
-              </label>
-              <button
-                type="button"
-                onClick={handleAutoCalculateEndDate}
-                title="Calculate end date from Joining Date and selected plan"
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B6FF00] hover:underline whitespace-nowrap"
-              >
-                <Calculator className="w-3 h-3" />
-                <span>Use plan</span>
-              </button>
-            </div>
-            <input
-              id="manual-end-date"
-              type="date"
-              required
-              min={joiningDate || undefined}
-              value={membershipEndDate}
-              onChange={(e) => setMembershipEndDate(e.target.value)}
-              className="w-full rounded-lg border border-white/15 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none [color-scheme:dark]"
-            />
-            <p className="mt-1 text-[11px] text-zinc-500 font-mono tabular-nums">
-              {membershipEndDate
-                ? `Saved as: ${formatDDMMYYYY(membershipEndDate)} (locked after save)`
-                : 'Select end date manually'}
-            </p>
-          </div>
-        </div>
-
-        {/* Personal Details */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-zinc-300 mb-1.5">Full Name *</label>
             <input
@@ -327,7 +307,7 @@ export function AddClientView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Phone Number *</label>
+            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Phone Number (for SMS) *</label>
             <input
               type="tel"
               required
@@ -339,7 +319,7 @@ export function AddClientView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Email Address *</label>
+            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Email Address (for Alerts) *</label>
             <input
               type="email"
               required
@@ -402,132 +382,178 @@ export function AddClientView({
           </div>
         </div>
 
-        {/* Plan & Billing */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6 border-t border-white/[0.08]">
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Membership Plan *</label>
-            <select
-              value={planId}
-              onChange={(e) => setPlanId(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
-            >
-              {(activePlans.length > 0 ? activePlans : plans).map((plan) => (
-                <option key={plan._id} value={plan._id}>
-                  {plan.name} ({plan.durationMonths} mo) — {formatCurrency(plan.price, currencySymbol)}
-                </option>
-              ))}
-            </select>
-          </div>
-
+        {/* Bottom Plan, Dates & Billing Section */}
+        <div className="space-y-4 pt-6 border-t border-white/[0.08]">
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Membership Amount</label>
-            <input
-              type="text"
-              readOnly
-              disabled
-              value={
-                selectedPlan
-                  ? formatCurrency(selectedPlan.price, currencySymbol)
-                  : formatCurrency(0, currencySymbol)
-              }
-              className="w-full rounded-lg border border-white/[0.06] bg-[#121212] px-3.5 py-2.5 font-mono text-sm font-semibold text-white tabular-nums cursor-not-allowed"
-            />
+            <h3 className="font-display text-sm font-semibold text-white">
+              Plan Selection, Membership Dates &amp; Billing
+            </h3>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Joining Date is editable; selecting a Membership Plan automatically calculates and locks the End Date.
+            </p>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Payment Status *</label>
-            <select
-              value={paymentStatus}
-              onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
-            >
-              <option value="Paid">Paid</option>
-              <option value="Partial">Partial</option>
-              <option value="Pending">Pending</option>
-            </select>
-          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Membership Plan *</label>
+              <select
+                value={planId}
+                onChange={(e) => setPlanId(e.target.value)}
+                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              >
+                {(activePlans.length > 0 ? activePlans : plans).map((plan) => (
+                  <option key={plan._id} value={plan._id}>
+                    {plan.name} ({plan.durationMonths} mo) — {formatCurrency(plan.price, currencySymbol)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">Payment Method</label>
-            <select
-              value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
-            >
-              <option value="Card">Card</option>
-              <option value="UPI">UPI</option>
-              <option value="Cash">Cash</option>
-              <option value="Bank Transfer">Bank Transfer</option>
-            </select>
-          </div>
-
-          {paymentStatus === 'Partial' && (
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Paid Amount ({currencySymbol})
+              <label htmlFor="manual-joining-date" className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 mb-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#B6FF00]" />
+                <span>Joining Date (Editable) *</span>
               </label>
               <input
-                type="number"
+                id="manual-joining-date"
+                type="date"
                 required
-                min={1}
-                max={selectedPlan?.price || 10000}
-                value={paidAmount}
-                onChange={(e) => setPaidAmount(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none"
+                value={joiningDate}
+                onChange={(e) => setJoiningDate(e.target.value)}
+                className="w-full rounded-lg border border-white/15 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none [color-scheme:dark]"
+              />
+              <p className="mt-1 text-[11px] text-zinc-500 font-mono tabular-nums">
+                {joiningDate ? `Format: ${formatDDMMYYYY(joiningDate)}` : ''}
+              </p>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 mb-1.5">
+                <Lock className="w-3.5 h-3.5 text-[#B6FF00]" />
+                <span>Membership End Date (Auto)</span>
+              </label>
+              <input
+                type="text"
+                readOnly
+                disabled
+                value={endDateFormatted || 'Select plan'}
+                className="w-full rounded-lg border border-white/[0.06] bg-[#121212] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#B6FF00] tabular-nums cursor-not-allowed"
+              />
+              <p className="mt-1 text-[11px] text-zinc-500">
+                Auto-fixed from plan ({selectedPlan?.durationMonths || 0} mo)
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Membership Amount</label>
+              <input
+                type="text"
+                readOnly
+                disabled
+                value={
+                  selectedPlan
+                    ? formatCurrency(selectedPlan.price, currencySymbol)
+                    : formatCurrency(0, currencySymbol)
+                }
+                className="w-full rounded-lg border border-white/[0.06] bg-[#121212] px-3.5 py-2.5 font-mono text-sm font-semibold text-white tabular-nums cursor-not-allowed"
               />
             </div>
-          )}
 
-          <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-              Transaction ID (Optional)
-            </label>
-            <input
-              type="text"
-              value={transactionId}
-              onChange={(e) => setTransactionId(e.target.value)}
-              placeholder="Auto-generated if empty"
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
-            />
-          </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Payment Status *</label>
+              <select
+                value={paymentStatus}
+                onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
+                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              >
+                <option value="Paid">Paid</option>
+                <option value="Partial">Partial</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
 
-          {/* Optional Profile Photo */}
-          <div className="sm:col-span-2 lg:col-span-4 pt-2">
-            <label className="block text-xs font-medium text-zinc-300 mb-2">
-              Profile Photo (Optional)
-            </label>
-            <div className="flex flex-wrap items-center gap-4">
-              {profilePhoto ? (
-                <img
-                  src={profilePhoto}
-                  alt="Client preview"
-                  referrerPolicy="no-referrer"
-                  className="w-14 h-14 rounded-lg object-cover border border-white/15"
-                />
-              ) : (
-                <div className="w-14 h-14 rounded-lg border border-dashed border-white/20 bg-[#121212] flex items-center justify-center text-xs text-zinc-500">
-                  Photo
-                </div>
-              )}
-              <label className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#222222] px-4 py-2 text-xs font-medium text-white hover:bg-white/10 cursor-pointer transition-colors">
-                <Upload className="w-3.5 h-3.5 text-[#B6FF00]" />
-                <span>Upload Image (PNG/JPG)</span>
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Payment Method</label>
+              <select
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              >
+                <option value="Card">Card</option>
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+
+            {paymentStatus === 'Partial' && (
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Paid Amount ({currencySymbol})
+                </label>
                 <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={handlePhotoUpload}
-                  className="hidden"
+                  type="number"
+                  required
+                  min={1}
+                  max={selectedPlan?.price || 10000}
+                  value={paidAmount}
+                  onChange={(e) => setPaidAmount(e.target.value)}
+                  className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none"
                 />
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                Transaction ID (Optional)
               </label>
-              {profilePhoto && (
-                <button
-                  type="button"
-                  onClick={() => setProfilePhoto('')}
-                  className="text-xs text-zinc-400 hover:text-red-400"
-                >
-                  Remove photo
-                </button>
-              )}
+              <input
+                type="text"
+                value={transactionId}
+                onChange={(e) => setTransactionId(e.target.value)}
+                placeholder="Auto-generated if empty"
+                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+              />
+            </div>
+
+            {/* Optional Profile Photo */}
+            <div className="sm:col-span-2 lg:col-span-4 pt-2">
+              <label className="block text-xs font-medium text-zinc-300 mb-2">
+                Profile Photo (Optional)
+              </label>
+              <div className="flex flex-wrap items-center gap-4">
+                {profilePhoto ? (
+                  <img
+                    src={profilePhoto}
+                    alt="Client preview"
+                    referrerPolicy="no-referrer"
+                    className="w-14 h-14 rounded-lg object-cover border border-white/15"
+                  />
+                ) : (
+                  <div className="w-14 h-14 rounded-lg border border-dashed border-white/20 bg-[#121212] flex items-center justify-center text-xs text-zinc-500">
+                    Photo
+                  </div>
+                )}
+                <label className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#222222] px-4 py-2 text-xs font-medium text-white hover:bg-white/10 cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5 text-[#B6FF00]" />
+                  <span>Upload Image (PNG/JPG)</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
+                </label>
+                {profilePhoto && (
+                  <button
+                    type="button"
+                    onClick={() => setProfilePhoto('')}
+                    className="text-xs text-zinc-400 hover:text-red-400"
+                  >
+                    Remove photo
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -546,7 +572,7 @@ export function AddClientView({
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#B6FF00] text-sm font-semibold text-[#111111] hover:bg-[#c8ff3d] transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
           >
             <UserPlus className="w-4 h-4" />
-            <span>{submitting ? 'Saving Client...' : 'Save & Register Client'}</span>
+            <span>{submitting ? 'Booking & Sending Alerts...' : 'Save Client & Send Email/SMS'}</span>
           </button>
         </div>
       </form>

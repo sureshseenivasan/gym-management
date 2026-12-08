@@ -3,12 +3,18 @@ import { db } from '../db.ts';
 import { requireAdmin, AuthenticatedRequest } from '../middleware/auth.ts';
 import {
   addCalendarMonths,
+  computeMembershipStatus,
   formatDDMMYYYY,
   getTodayUTC,
   normalizeDateUTC,
 } from '../utils/dates.ts';
 import { isPlainSafeString, sanitizeString } from '../utils/security.ts';
 import { enrichClient, syncExpiryNotifications } from '../services/notificationSync.ts';
+import {
+  sendClientBookingConfirmation,
+  sendClientRenewalConfirmation,
+  sendManualClientExpiryAlert,
+} from '../services/messaging.ts';
 
 const router = Router();
 router.use(requireAdmin);
@@ -181,7 +187,6 @@ router.post('/', async (req: AuthenticatedRequest, res: Response) => {
       address,
       planId,
       joiningDate: rawJoiningDate,
-      membershipEndDate: rawEndDate,
       paymentStatus,
       paymentMethod,
       paidAmount,
@@ -195,24 +200,15 @@ router.post('/', async (req: AuthenticatedRequest, res: Response) => {
       return;
     }
 
-    if (typeof rawJoiningDate !== 'string' || !rawJoiningDate.trim() || typeof rawEndDate !== 'string' || !rawEndDate.trim()) {
-      res.status(400).json({ error: 'Both Joining Date and Membership End Date are required.' });
-      return;
-    }
-
-    const parsedJoin = new Date(rawJoiningDate.trim());
-    const parsedEnd = new Date(rawEndDate.trim());
-    if (Number.isNaN(parsedJoin.getTime()) || Number.isNaN(parsedEnd.getTime())) {
-      res.status(400).json({ error: 'Provide valid calendar dates for Joining Date and Membership End Date.' });
-      return;
-    }
-
-    const joiningDate = normalizeDateUTC(parsedJoin);
-    const membershipEndDate = normalizeDateUTC(parsedEnd);
-
-    if (membershipEndDate.getTime() < joiningDate.getTime()) {
-      res.status(400).json({ error: 'Membership End Date cannot be earlier than Joining Date.' });
-      return;
+    // Joining date is editable on initial registration (defaults to today if omitted)
+    let joiningDate = getTodayUTC();
+    if (typeof rawJoiningDate === 'string' && rawJoiningDate.trim()) {
+      const parsedJoin = new Date(rawJoiningDate.trim());
+      if (Number.isNaN(parsedJoin.getTime())) {
+        res.status(400).json({ error: 'Provide a valid Joining Date.' });
+        return;
+      }
+      joiningDate = normalizeDateUTC(parsedJoin);
     }
 
     const cleanName = sanitizeString(fullName, 100);
@@ -248,6 +244,9 @@ router.post('/', async (req: AuthenticatedRequest, res: Response) => {
       res.status(404).json({ error: 'Selected membership plan does not exist.' });
       return;
     }
+
+    // Membership End Date is automatically fixed from editable Joining Date + selected plan
+    const membershipEndDate = addCalendarMonths(joiningDate, plan.durationMonths);
 
     const duplicate = await db.findDuplicateClient(cleanPhone, cleanEmail);
     if (duplicate) {
@@ -330,7 +329,18 @@ router.post('/', async (req: AuthenticatedRequest, res: Response) => {
 
     await syncExpiryNotifications();
 
-    res.status(201).json({ client: enrichClient(created) });
+    const adminRecord = await db.findFirstAdmin();
+    const messaging = await sendClientBookingConfirmation({
+      client: created,
+      gymName: adminRecord?.gymName || 'F and F',
+      gymPhone: adminRecord?.gymPhone || '',
+      currencySymbol: adminRecord?.currencySymbol || '₹',
+    });
+
+    res.status(201).json({
+      client: enrichClient(created),
+      messaging,
+    });
   } catch {
     res.status(500).json({ error: 'Failed to register new client.' });
   }
@@ -545,6 +555,13 @@ router.post('/:id/renew', async (req: AuthenticatedRequest, res: Response) => {
 
     await syncExpiryNotifications();
 
+    const adminRecord = await db.findFirstAdmin();
+    const messaging = await sendClientRenewalConfirmation({
+      client: updatedClient || client,
+      gymName: adminRecord?.gymName || 'F and F',
+      currencySymbol: adminRecord?.currencySymbol || '₹',
+    });
+
     res.json({
       client: enrichClient(updatedClient || client),
       historyEntry: {
@@ -556,9 +573,51 @@ router.post('/:id/renew', async (req: AuthenticatedRequest, res: Response) => {
         ...payment,
         paymentDateFormatted: formatDDMMYYYY(payment.paymentDate),
       },
+      messaging,
     });
   } catch {
     res.status(500).json({ error: 'Failed to process membership renewal.' });
+  }
+});
+
+router.post('/:id/send-confirmation', async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const client = await db.getClientById(req.params.id);
+    if (!client) {
+      res.status(404).json({ error: 'Client not found.' });
+      return;
+    }
+    const adminRecord = await db.findFirstAdmin();
+    const messaging = await sendClientBookingConfirmation({
+      client,
+      gymName: adminRecord?.gymName || 'F and F',
+      gymPhone: adminRecord?.gymPhone || '',
+      currencySymbol: adminRecord?.currencySymbol || '₹',
+    });
+    res.json({ messaging });
+  } catch {
+    res.status(500).json({ error: 'Failed to send booking confirmation.' });
+  }
+});
+
+router.post('/:id/send-expiry-alert', async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const client = await db.getClientById(req.params.id);
+    if (!client) {
+      res.status(404).json({ error: 'Client not found.' });
+      return;
+    }
+    const adminRecord = await db.findFirstAdmin();
+    const { daysRemaining } = computeMembershipStatus(client.membershipEndDate);
+    const messaging = await sendManualClientExpiryAlert({
+      client,
+      daysRemaining,
+      gymName: adminRecord?.gymName || 'F and F',
+      gymPhone: adminRecord?.gymPhone || '',
+    });
+    res.json({ messaging });
+  } catch {
+    res.status(500).json({ error: 'Failed to send expiry alert SMS & Email.' });
   }
 });
 

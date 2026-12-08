@@ -79,6 +79,13 @@ async function bootstrap() {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`F and F Gym Admin Server listening on http://0.0.0.0:${PORT}`);
   });
+
+  // Automatically check and dispatch once-only 15-day and 5-day expiry SMS & Email alerts every 30 minutes
+  setInterval(() => {
+    syncExpiryNotifications().catch((err) => {
+      console.error('Background expiry alert check failed:', err);
+    });
+  }, 30 * 60 * 1000).unref();
 }
 
 bootstrap().catch((err) => {

@@ -25,7 +25,7 @@ const AdminSchema = new Schema<IAdmin>(
     gymName: { type: String, default: 'F and F', trim: true },
     gymAddress: { type: String, default: '420 Foundry Row, Metro District', trim: true },
     gymPhone: { type: String, default: '+1 (555) 294-8810', trim: true },
-    currencySymbol: { type: String, default: '$', trim: true },
+    currencySymbol: { type: String, default: '₹', trim: true },
     passwordHash: { type: String, required: true },
     recoveryKeyHash: { type: String, default: '' },
     avatarUrl: { type: String, default: '/src/assets/images/gym_admin_avatar_1796550277676.jpg' },

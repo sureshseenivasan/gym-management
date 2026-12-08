@@ -3,6 +3,7 @@ import { db } from '../db.ts';
 import { requireAdmin, AuthenticatedRequest } from '../middleware/auth.ts';
 import { syncExpiryNotifications } from '../services/notificationSync.ts';
 import { formatDDMMYYYY } from '../utils/dates.ts';
+import { isEmailProviderConfigured, isSmsProviderConfigured } from '../services/messaging.ts';
 
 const router = Router();
 router.use(requireAdmin);
@@ -22,6 +23,34 @@ router.get('/', async (_req: AuthenticatedRequest, res: Response) => {
     });
   } catch {
     res.status(500).json({ error: 'Failed to load expiry notifications.' });
+  }
+});
+
+router.get('/logs', async (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const logs = await db.getAllMessageLogs();
+    res.json({
+      logs,
+      providers: {
+        emailConfigured: isEmailProviderConfigured(),
+        smsConfigured: isSmsProviderConfigured(),
+      },
+    });
+  } catch {
+    res.status(500).json({ error: 'Failed to load message delivery logs.' });
+  }
+});
+
+router.post('/sync-alerts', async (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const result = await syncExpiryNotifications();
+    const logs = await db.getAllMessageLogs();
+    res.json({
+      dispatchedAlerts: result.dispatchedAlerts,
+      logs,
+    });
+  } catch {
+    res.status(500).json({ error: 'Failed to run expiry alert dispatch.' });
   }
 });
 

@@ -120,7 +120,7 @@ function GymPortalApp() {
     return <AdminLoginView />;
   }
 
-  const currencySymbol = admin.currencySymbol || '$';
+  const currencySymbol = admin.currencySymbol || '₹';
 
   return (
     <AdminShell

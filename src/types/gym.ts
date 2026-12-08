@@ -112,13 +112,28 @@ export interface ExpiryNotification {
   clientId: string;
   clientName: string;
   phone: string;
-  category: 'expiring_7d' | 'expiring_3d' | 'expiring_1d' | 'expired';
+  category: 'expiring_15d' | 'expiring_7d' | 'expiring_5d' | 'expiring_3d' | 'expiring_1d' | 'expired';
   title: string;
   message: string;
   expiryDate: string;
   expiryDateFormatted: string;
   daysRemaining: number;
   isRead: boolean;
+}
+
+export interface MessageLogItem {
+  _id: string;
+  channel: 'email' | 'sms';
+  category: 'booking' | 'renewal' | 'expiry_15d' | 'expiry_5d' | 'expiry_expired' | 'expiry_manual' | 'admin_otp';
+  clientRef?: string;
+  clientId?: string;
+  recipientName: string;
+  recipientAddress: string;
+  subject?: string;
+  body: string;
+  status: 'sent' | 'simulated' | 'failed';
+  providerNote: string;
+  createdAt: string;
 }
 
 export interface DashboardData {

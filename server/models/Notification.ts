@@ -5,7 +5,7 @@ export interface INotification extends Document {
   clientId: string;
   clientName: string;
   phone: string;
-  category: 'expiring_7d' | 'expiring_3d' | 'expiring_1d' | 'expired';
+  category: 'expiring_15d' | 'expiring_7d' | 'expiring_5d' | 'expiring_3d' | 'expiring_1d' | 'expired';
   title: string;
   message: string;
   expiryDate: Date;
@@ -24,7 +24,7 @@ const NotificationSchema = new Schema<INotification>(
     phone: { type: String, required: true, trim: true },
     category: {
       type: String,
-      enum: ['expiring_7d', 'expiring_3d', 'expiring_1d', 'expired'],
+      enum: ['expiring_15d', 'expiring_7d', 'expiring_5d', 'expiring_3d', 'expiring_1d', 'expired'],
       required: true,
     },
     title: { type: String, required: true, trim: true },

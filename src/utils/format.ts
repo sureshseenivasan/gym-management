@@ -1,6 +1,6 @@
-export function formatCurrency(amount: number, symbol = '$'): string {
+export function formatCurrency(amount: number, symbol = '₹'): string {
   const safe = Number.isFinite(amount) ? amount : 0;
-  return `${symbol}${safe.toLocaleString('en-US', {
+  return `${symbol}${safe.toLocaleString('en-IN', {
     minimumFractionDigits: safe % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   })}`;

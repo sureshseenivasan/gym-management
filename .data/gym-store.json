@@ -7,7 +7,7 @@
       "gymName": "F and F",
       "gymAddress": "420 Foundry Row, Metro District",
       "gymPhone": "+1 (555) 294-8810",
-      "currencySymbol": "$",
+      "currencySymbol": "₹",
       "passwordHash": "$2b$12$Nh3gS0PTr6WOaXIS5YaKA.cWJBYYGvDIA0NDLu7vStPzcHB1XLjSq",
       "recoveryKeyHash": "$2b$12$7XNfrfY3c0vBMblSf.UgY.S9Ly3pFFmJs1iJ1S6IJ0X3C6Bi6FQpG",
       "avatarUrl": "/src/assets/images/gym_admin_avatar_1796550277676.jpg",
@@ -85,5 +85,6 @@
   "payments": [],
   "notifications": [],
   "clientSeq": 1001,
-  "receiptSeq": 1
+  "receiptSeq": 1,
+  "messageLogs": []
 }

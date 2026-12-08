@@ -8,6 +8,7 @@ import { ClientModel } from './models/Client.ts';
 import { MembershipHistoryModel } from './models/MembershipHistory.ts';
 import { PaymentModel } from './models/Payment.ts';
 import { NotificationModel } from './models/Notification.ts';
+import { MessageLogModel } from './models/MessageLog.ts';
 
 export interface AdminRecord {
   _id: string;
@@ -103,13 +104,30 @@ export interface NotificationRecord {
   clientId: string;
   clientName: string;
   phone: string;
-  category: 'expiring_7d' | 'expiring_3d' | 'expiring_1d' | 'expired';
+  category: 'expiring_15d' | 'expiring_7d' | 'expiring_5d' | 'expiring_3d' | 'expiring_1d' | 'expired';
   title: string;
   message: string;
   expiryDate: string;
   daysRemaining: number;
   isRead: boolean;
   uniqueKey: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MessageLogRecord {
+  _id: string;
+  channel: 'email' | 'sms';
+  category: 'booking' | 'renewal' | 'expiry_15d' | 'expiry_5d' | 'expiry_expired' | 'expiry_manual' | 'admin_otp';
+  clientRef?: string;
+  clientId?: string;
+  recipientName: string;
+  recipientAddress: string;
+  subject?: string;
+  body: string;
+  status: 'sent' | 'simulated' | 'failed';
+  providerNote: string;
+  dedupeKey?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -121,6 +139,7 @@ interface LocalStoreData {
   history: HistoryRecord[];
   payments: PaymentRecord[];
   notifications: NotificationRecord[];
+  messageLogs: MessageLogRecord[];
   clientSeq: number;
   receiptSeq: number;
 }
@@ -225,6 +244,10 @@ export async function initDatabase(): Promise<{ mode: 'mongodb' | 'local-store' 
   if (fs.existsSync(STORE_PATH)) {
     const raw = fs.readFileSync(STORE_PATH, 'utf-8');
     storeCache = JSON.parse(raw) as LocalStoreData;
+    if (!Array.isArray(storeCache.messageLogs)) {
+      storeCache.messageLogs = [];
+      saveLocalStore();
+    }
   } else {
     const nowIso = new Date().toISOString();
     const plans: PlanRecord[] = buildSeedPlans().map((p) => ({
@@ -241,6 +264,7 @@ export async function initDatabase(): Promise<{ mode: 'mongodb' | 'local-store' 
       history: seeded.history,
       payments: seeded.payments,
       notifications: [],
+      messageLogs: [],
       clientSeq: seeded.clientSeq,
       receiptSeq: seeded.receiptSeq,
     };
@@ -765,5 +789,43 @@ export const db = {
       updatedAt: now,
     }));
     saveLocalStore();
+  },
+
+  // --- MESSAGE LOGS (EMAIL & SMS) ---
+  async getAllMessageLogs(): Promise<MessageLogRecord[]> {
+    if (useMongo) {
+      const docs = await MessageLogModel.find().sort({ createdAt: -1 }).limit(200).lean();
+      return toPlain<MessageLogRecord[]>(docs);
+    }
+    return [...(storeCache!.messageLogs || [])]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 200);
+  },
+
+  async hasMessageLogByDedupeKey(dedupeKey: string): Promise<boolean> {
+    if (!dedupeKey) return false;
+    if (useMongo) {
+      const existing = await MessageLogModel.findOne({ dedupeKey }).select('_id').lean();
+      return Boolean(existing);
+    }
+    return (storeCache!.messageLogs || []).some((m) => m.dedupeKey === dedupeKey);
+  },
+
+  async createMessageLog(
+    data: Omit<MessageLogRecord, '_id' | 'createdAt' | 'updatedAt'>
+  ): Promise<MessageLogRecord> {
+    if (useMongo) {
+      const doc = await MessageLogModel.create(data);
+      return toPlain<MessageLogRecord>(doc);
+    }
+    const now = new Date().toISOString();
+    const record: MessageLogRecord = { ...data, _id: newId(), createdAt: now, updatedAt: now };
+    storeCache!.messageLogs = storeCache!.messageLogs || [];
+    storeCache!.messageLogs.unshift(record);
+    if (storeCache!.messageLogs.length > 500) {
+      storeCache!.messageLogs = storeCache!.messageLogs.slice(0, 500);
+    }
+    saveLocalStore();
+    return record;
   },
 };
