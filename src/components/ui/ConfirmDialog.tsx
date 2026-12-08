@@ -33,12 +33,12 @@ export function ConfirmDialog({
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#1B1B1B] p-6 shadow-2xl">
+      <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#131B29] p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <div
               className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                destructive ? 'bg-red-500/15 text-red-400' : 'bg-[#B6FF00]/15 text-[#B6FF00]'
+                destructive ? 'bg-red-500/15 text-red-400' : 'bg-[#38BDF8]/15 text-[#38BDF8]'
               }`}
             >
               <AlertTriangle className="w-5 h-5" />
@@ -75,7 +75,7 @@ export function ConfirmDialog({
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap shrink-0 disabled:opacity-60 ${
               destructive
                 ? 'bg-red-500 text-white hover:bg-red-600'
-                : 'bg-[#B6FF00] text-[#111111] hover:bg-[#c8ff3d]'
+                : 'bg-[#38BDF8] text-[#08101C] hover:bg-[#7DD3FC]'
             }`}
           >
             {loading ? 'Processing...' : confirmLabel}

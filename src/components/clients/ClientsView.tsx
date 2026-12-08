@@ -137,7 +137,7 @@ export function ClientsView({
   return (
     <div className="space-y-5">
       {/* Filter & Actions Bar */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px] max-w-sm">
             <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -149,7 +149,7 @@ export function ClientsView({
                 setPage(1);
               }}
               placeholder="Search by name, phone, or Client ID..."
-              className="w-full rounded-lg border border-white/10 bg-[#121212] pl-10 pr-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] pl-10 pr-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
 
@@ -160,7 +160,7 @@ export function ClientsView({
               setPage(1);
             }}
             aria-label="Filter by membership status"
-            className="rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+            className="rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
           >
             <option value="All">All Statuses</option>
             <option value="Active">Active</option>
@@ -175,7 +175,7 @@ export function ClientsView({
               setPage(1);
             }}
             aria-label="Filter by membership plan"
-            className="rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+            className="rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
           >
             <option value="All">All Plans</option>
             {plans.map((p) => (
@@ -188,9 +188,9 @@ export function ClientsView({
           <button
             type="button"
             onClick={() => setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-xs font-medium text-zinc-200 hover:border-white/25 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-xs font-medium text-zinc-200 hover:border-white/25 whitespace-nowrap shrink-0"
           >
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#B6FF00]" />
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#38BDF8]" />
             <span>Joining: {sortDir === 'desc' ? 'Newest' : 'Oldest'}</span>
           </button>
         </div>
@@ -199,7 +199,7 @@ export function ClientsView({
           <button
             type="button"
             onClick={() => handleExport('csv')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#222222] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1A2436] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             <span>CSV</span>
@@ -207,15 +207,15 @@ export function ClientsView({
           <button
             type="button"
             onClick={() => handleExport('excel')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#222222] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1A2436] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap shrink-0"
           >
-            <Download className="w-3.5 h-3.5 text-[#B6FF00]" />
+            <Download className="w-3.5 h-3.5 text-[#38BDF8]" />
             <span>Excel</span>
           </button>
           <button
             type="button"
             onClick={onAddClient}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#B6FF00] px-3.5 py-2 text-xs font-semibold text-[#111111] hover:bg-[#c8ff3d] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3.5 py-2 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC] whitespace-nowrap shrink-0"
           >
             <UserPlus className="w-3.5 h-3.5" />
             <span>Add Client</span>
@@ -224,11 +224,11 @@ export function ClientsView({
       </div>
 
       {/* Client Table */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#181818] overflow-hidden">
+      <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-white/[0.08] bg-[#141414] text-xs font-medium text-zinc-400">
+              <tr className="border-b border-white/[0.08] bg-[#101622] text-xs font-medium text-zinc-400">
                 <th className="px-4 py-3.5 whitespace-nowrap">Client ID</th>
                 <th className="px-4 py-3.5 whitespace-nowrap">Name</th>
                 <th className="px-4 py-3.5 whitespace-nowrap">Phone</th>
@@ -260,14 +260,14 @@ export function ClientsView({
               ) : (
                 clients.map((c) => (
                   <tr key={c._id} className="hover:bg-white/[0.03] transition-colors">
-                    <td className="px-4 py-3 font-mono text-xs font-medium text-[#B6FF00] whitespace-nowrap tabular-nums">
+                    <td className="px-4 py-3 font-mono text-xs font-medium text-[#38BDF8] whitespace-nowrap tabular-nums">
                       {c.clientId}
                     </td>
                     <td className="px-4 py-3">
                       <button
                         type="button"
                         onClick={() => onViewProfile(c._id)}
-                        className="font-medium text-white hover:text-[#B6FF00] transition-colors text-left"
+                        className="font-medium text-white hover:text-[#38BDF8] transition-colors text-left"
                       >
                         {c.fullName}
                       </button>
@@ -311,7 +311,7 @@ export function ClientsView({
                           onClick={() => onRenewClient(c)}
                           title="Renew Membership"
                           aria-label={`Renew ${c.fullName}`}
-                          className="p-2 rounded-lg text-[#B6FF00] hover:bg-[#B6FF00]/15 transition-colors"
+                          className="p-2 rounded-lg text-[#38BDF8] hover:bg-[#38BDF8]/15 transition-colors"
                         >
                           <RefreshCw className="w-4 h-4" />
                         </button>
@@ -334,7 +334,7 @@ export function ClientsView({
         </div>
 
         {/* Pagination */}
-        <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 border-t border-white/[0.08] bg-[#141414]">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 border-t border-white/[0.08] bg-[#101622]">
           <p className="text-xs text-zinc-400 font-mono tabular-nums">
             Showing page {page} of {totalPages} · {total} total client{total === 1 ? '' : 's'}
           </p>

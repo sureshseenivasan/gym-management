@@ -119,19 +119,19 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
     <div className="space-y-6">
       {/* Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 no-print">
-        <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-5">
+        <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-5">
           <p className="text-xs font-medium text-zinc-400">Total Collected Revenue</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-[#B6FF00] tabular-nums">
+          <p className="mt-2 font-mono text-2xl font-bold text-[#38BDF8] tabular-nums">
             {formatCurrency(summary.totalCollected, currencySymbol)}
           </p>
         </div>
-        <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-5">
+        <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-5">
           <p className="text-xs font-medium text-zinc-400">Pending / Outstanding Balance</p>
           <p className="mt-2 font-mono text-2xl font-bold text-amber-400 tabular-nums">
             {formatCurrency(summary.totalPending, currencySymbol)}
           </p>
         </div>
-        <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-5 flex items-center justify-between gap-4">
+        <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-zinc-400">Recorded Transactions</p>
             <p className="mt-2 font-mono text-2xl font-bold text-white tabular-nums">
@@ -141,7 +141,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
           <button
             type="button"
             onClick={() => setRecordOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#B6FF00] px-4 py-2.5 text-xs font-semibold text-[#111111] hover:bg-[#c8ff3d] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-4 py-2.5 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC] whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Record Payment</span>
@@ -150,7 +150,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
       </div>
 
       {/* Filters */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-4 flex flex-wrap items-center gap-3 no-print">
+      <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-4 flex flex-wrap items-center gap-3 no-print">
         <div className="relative flex-1 min-w-[220px] max-w-sm">
           <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -158,13 +158,13 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by client, receipt #, or txn ID..."
-            className="w-full rounded-lg border border-white/10 bg-[#121212] pl-9 pr-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+            className="w-full rounded-lg border border-white/10 bg-[#0D131E] pl-9 pr-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+          className="rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
         >
           <option value="All">All Statuses</option>
           <option value="Paid">Paid</option>
@@ -174,7 +174,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
         <select
           value={methodFilter}
           onChange={(e) => setMethodFilter(e.target.value)}
-          className="rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+          className="rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
         >
           <option value="All">All Methods</option>
           <option value="Card">Card</option>
@@ -185,10 +185,10 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
       </div>
 
       {/* Payment Ledger Table */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#181818] overflow-hidden no-print">
+      <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 overflow-hidden no-print">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#141414] text-xs font-medium text-zinc-400 border-b border-white/[0.08]">
+            <thead className="bg-[#101622] text-xs font-medium text-zinc-400 border-b border-white/[0.08]">
               <tr>
                 <th className="px-4 py-3">Receipt #</th>
                 <th className="px-4 py-3">Client</th>
@@ -216,7 +216,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
               ) : (
                 payments.map((p) => (
                   <tr key={p._id} className="hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 font-mono text-xs text-[#B6FF00] whitespace-nowrap">
+                    <td className="px-4 py-3 font-mono text-xs text-[#38BDF8] whitespace-nowrap">
                       {p.receiptNumber}
                     </td>
                     <td className="px-4 py-3">
@@ -259,7 +259,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
                         <button
                           type="button"
                           onClick={() => setReceiptTarget(p)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#222222] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-white/10"
+                          className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#1A2436] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-white/10"
                         >
                           <Printer className="w-3.5 h-3.5" />
                           <span>Receipt</span>
@@ -281,7 +281,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg rounded-xl border border-white/10 bg-[#1B1B1B] p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-xl border border-white/10 bg-[#131B29] p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
               <h3 className="font-display text-lg font-semibold text-white">Record Membership Payment</h3>
               <button
@@ -307,7 +307,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
                       setPaidAmount(String(c.membershipAmount));
                     }
                   }}
-                  className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                 >
                   {clients.map((c) => (
                     <option key={c._id} value={c._id}>
@@ -329,7 +329,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
                     step="0.01"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 font-mono text-sm text-white tabular-nums focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -337,7 +337,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
                   <select
                     value={paymentStatus}
                     onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
-                    className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                   >
                     <option value="Paid">Paid</option>
                     <option value="Partial">Partial</option>
@@ -358,7 +358,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
                     max={Number(amount) || 100000}
                     value={paidAmount}
                     onChange={(e) => setPaidAmount(e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 font-mono text-sm text-white tabular-nums focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
               )}
@@ -369,7 +369,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                    className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                   >
                     <option value="UPI">UPI</option>
                     <option value="Card">Card</option>
@@ -386,7 +386,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
                     value={transactionId}
                     onChange={(e) => setTransactionId(e.target.value)}
                     placeholder="Auto-generated if empty"
-                    className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 font-mono text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 font-mono text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -398,7 +398,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional reference notes"
-                  className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>
 
@@ -413,7 +413,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
                 <button
                   type="submit"
                   disabled={submitting || !clientRef}
-                  className="px-5 py-2 rounded-lg bg-[#B6FF00] text-sm font-semibold text-[#111111] hover:bg-[#c8ff3d] disabled:opacity-60"
+                  className="px-5 py-2 rounded-lg bg-[#38BDF8] text-sm font-semibold text-[#08101C] hover:bg-[#7DD3FC] disabled:opacity-60"
                 >
                   {submitting ? 'Saving...' : 'Save Payment'}
                 </button>
@@ -524,7 +524,7 @@ export function PaymentsView({ refreshKey, currencySymbol, onDataChanged }: Paym
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#111111] text-xs font-semibold text-[#B6FF00] hover:bg-zinc-800"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#08101C] text-xs font-semibold text-[#38BDF8] hover:bg-zinc-800"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print Receipt</span>

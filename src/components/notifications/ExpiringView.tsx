@@ -169,7 +169,7 @@ export function ExpiringView({
             type="button"
             disabled={syncingAlerts}
             onClick={handleRunAutoAlerts}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#B6FF00]/40 bg-[#B6FF00]/10 px-4 py-2 text-xs font-semibold text-[#B6FF00] hover:bg-[#B6FF00]/20 whitespace-nowrap shrink-0 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 py-2 text-xs font-semibold text-[#38BDF8] hover:bg-[#38BDF8]/20 whitespace-nowrap shrink-0 disabled:opacity-60"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{syncingAlerts ? 'Checking...' : 'Run Auto-Alert Check'}</span>
@@ -179,9 +179,9 @@ export function ExpiringView({
             <button
               type="button"
               onClick={onMarkAllRead}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#1F1F1F] px-4 py-2 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#131B29]/85 px-4 py-2 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap shrink-0"
             >
-              <CheckCheck className="w-4 h-4 text-[#B6FF00]" />
+              <CheckCheck className="w-4 h-4 text-[#38BDF8]" />
               <span>Mark All Read ({unreadCount})</span>
             </button>
           )}
@@ -195,8 +195,8 @@ export function ExpiringView({
           onClick={() => setSection('queue')}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
             section === 'queue'
-              ? 'bg-[#B6FF00] text-[#111111]'
-              : 'bg-[#181818] text-zinc-300 border border-white/10 hover:text-white'
+              ? 'bg-[#38BDF8] text-[#08101C]'
+              : 'bg-[#131B29]/85 text-zinc-300 border border-white/10 hover:text-white'
           }`}
         >
           <BellRing className="w-3.5 h-3.5" />
@@ -210,8 +210,8 @@ export function ExpiringView({
           }}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
             section === 'logs'
-              ? 'bg-[#B6FF00] text-[#111111]'
-              : 'bg-[#181818] text-zinc-300 border border-white/10 hover:text-white'
+              ? 'bg-[#38BDF8] text-[#08101C]'
+              : 'bg-[#131B29]/85 text-zinc-300 border border-white/10 hover:text-white'
           }`}
         >
           <Mail className="w-3.5 h-3.5" />
@@ -222,7 +222,7 @@ export function ExpiringView({
       {section === 'queue' ? (
         <>
           {/* Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#181818] p-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-1.5">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -230,14 +230,14 @@ export function ExpiringView({
                 onClick={() => setFilter(t.id)}
                 className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   filter === t.id
-                    ? 'bg-[#B6FF00] text-[#111111] font-semibold'
+                    ? 'bg-[#38BDF8] text-[#08101C] font-semibold'
                     : 'text-zinc-300 hover:bg-white/[0.05] hover:text-white'
                 }`}
               >
                 <span>{t.label}</span>
                 <span
                   className={`font-mono text-[11px] tabular-nums ${
-                    filter === t.id ? 'text-[#111111]' : 'text-zinc-400'
+                    filter === t.id ? 'text-[#08101C]' : 'text-zinc-400'
                   }`}
                 >
                   ({t.count})
@@ -247,7 +247,7 @@ export function ExpiringView({
           </div>
 
           {/* Alert List */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#181818] divide-y divide-white/[0.06]">
+          <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 divide-y divide-white/[0.06]">
             {visible.length === 0 ? (
               <div className="px-6 py-12 text-center">
                 <BellRing className="w-8 h-8 text-zinc-600 mx-auto mb-3" />
@@ -272,7 +272,7 @@ export function ExpiringView({
                             ? 'border-red-500/30 bg-red-500/10 text-red-300'
                             : n.category === 'expiring_1d' || n.category === 'expiring_5d'
                               ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                              : 'border-[#B6FF00]/30 bg-[#B6FF00]/10 text-[#B6FF00]'
+                              : 'border-[#38BDF8]/30 bg-[#38BDF8]/10 text-[#38BDF8]'
                         }`}
                       >
                         {n.title}
@@ -281,7 +281,7 @@ export function ExpiringView({
                         {n.clientId} · {n.phone} · End: {n.expiryDateFormatted}
                       </span>
                       {!n.isRead && (
-                        <span className="text-[11px] font-medium text-[#B6FF00]">Unread</span>
+                        <span className="text-[11px] font-medium text-[#38BDF8]">Unread</span>
                       )}
                     </div>
                     <p className="text-sm text-zinc-200">{n.message}</p>
@@ -292,7 +292,7 @@ export function ExpiringView({
                       type="button"
                       disabled={sendingClientId === n.clientRef}
                       onClick={() => handleSendClientAlert(n)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#B6FF00]/40 bg-[#B6FF00]/10 px-3 py-1.5 text-xs font-medium text-[#B6FF00] hover:bg-[#B6FF00]/20 whitespace-nowrap disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-1.5 text-xs font-medium text-[#38BDF8] hover:bg-[#38BDF8]/20 whitespace-nowrap disabled:opacity-50"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>{sendingClientId === n.clientRef ? 'Sending...' : 'Send SMS & Email'}</span>
@@ -309,7 +309,7 @@ export function ExpiringView({
                     <button
                       type="button"
                       onClick={() => onViewClient(n.clientRef)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#222222] px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap"
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#1A2436] px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Profile</span>
@@ -317,7 +317,7 @@ export function ExpiringView({
                     <button
                       type="button"
                       onClick={() => onRenewClient(n.clientRef)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#B6FF00] px-3.5 py-1.5 text-xs font-semibold text-[#111111] hover:bg-[#c8ff3d] whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3.5 py-1.5 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC] whitespace-nowrap"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>Renew</span>
@@ -330,7 +330,7 @@ export function ExpiringView({
         </>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-xl border border-white/[0.08] bg-[#181818] divide-y divide-white/[0.06]">
+          <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 divide-y divide-white/[0.06]">
             {logsLoading ? (
               <div className="px-6 py-10 text-center text-xs text-zinc-400">Loading dispatch logs...</div>
             ) : logs.length === 0 ? (
@@ -346,11 +346,11 @@ export function ExpiringView({
                 <div key={log._id} className="px-5 py-4 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-[#222222] px-2 py-0.5 text-[11px] font-semibold uppercase text-white">
+                      <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-[#1A2436] px-2 py-0.5 text-[11px] font-semibold uppercase text-white">
                         {log.channel === 'email' ? (
-                          <Mail className="w-3 h-3 text-[#B6FF00]" />
+                          <Mail className="w-3 h-3 text-[#38BDF8]" />
                         ) : (
-                          <MessageSquare className="w-3 h-3 text-[#B6FF00]" />
+                          <MessageSquare className="w-3 h-3 text-[#38BDF8]" />
                         )}
                         {log.channel}
                       </span>
@@ -369,7 +369,7 @@ export function ExpiringView({
                             ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
                             : log.status === 'failed'
                               ? 'border-red-500/30 bg-red-500/10 text-red-300'
-                              : 'border-[#B6FF00]/30 bg-[#B6FF00]/10 text-[#B6FF00]'
+                              : 'border-[#38BDF8]/30 bg-[#38BDF8]/10 text-[#38BDF8]'
                         }`}
                       >
                         {log.status === 'sent'
@@ -400,9 +400,9 @@ export function ExpiringView({
                                 log.body
                               )}`
                         }
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#222222] px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1A2436] px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10"
                       >
-                        <ExternalLink className="w-3 h-3 text-[#B6FF00]" />
+                        <ExternalLink className="w-3 h-3 text-[#38BDF8]" />
                         <span>{log.channel === 'email' ? 'Open Mail App' : 'Open SMS App'}</span>
                       </a>
                       <button

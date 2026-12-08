@@ -276,13 +276,13 @@ export function AddClientView({
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-white/[0.08] bg-[#181818] p-6 sm:p-8 space-y-6"
+        className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-6 sm:p-8 space-y-6"
       >
         {/* Client ID + Personal Details */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
             <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 mb-1.5">
-              <Lock className="w-3.5 h-3.5 text-[#B6FF00]" />
+              <Lock className="w-3.5 h-3.5 text-[#38BDF8]" />
               <span>Client ID (Auto Generated)</span>
             </label>
             <input
@@ -290,7 +290,7 @@ export function AddClientView({
               readOnly
               disabled
               value="Auto-assigned on save (GYM-XXXX)"
-              className="w-full sm:max-w-xs rounded-lg border border-white/[0.06] bg-[#121212] px-3.5 py-2.5 font-mono text-xs text-zinc-400 cursor-not-allowed"
+              className="w-full sm:max-w-xs rounded-lg border border-white/[0.06] bg-[#0D131E] px-3.5 py-2.5 font-mono text-xs text-zinc-400 cursor-not-allowed"
             />
           </div>
 
@@ -302,7 +302,7 @@ export function AddClientView({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Jordan Mercer"
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
 
@@ -314,7 +314,7 @@ export function AddClientView({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+1 555-390-1122"
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
 
@@ -326,7 +326,7 @@ export function AddClientView({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="member@email.com"
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
 
@@ -336,7 +336,7 @@ export function AddClientView({
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value as 'Male' | 'Female' | 'Other')}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2.5 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               >
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
@@ -352,7 +352,7 @@ export function AddClientView({
                 max={100}
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
           </div>
@@ -365,7 +365,7 @@ export function AddClientView({
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Street address, apartment, city"
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
 
@@ -377,7 +377,7 @@ export function AddClientView({
               value={emergencyContact}
               onChange={(e) => setEmergencyContact(e.target.value)}
               placeholder="Contact Name & Phone (e.g. Sarah Mercer +1 555-390-0000)"
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
         </div>
@@ -399,7 +399,7 @@ export function AddClientView({
               <select
                 value={planId}
                 onChange={(e) => setPlanId(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               >
                 {(activePlans.length > 0 ? activePlans : plans).map((plan) => (
                   <option key={plan._id} value={plan._id}>
@@ -411,7 +411,7 @@ export function AddClientView({
 
             <div>
               <label htmlFor="manual-joining-date" className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 mb-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#B6FF00]" />
+                <Calendar className="w-3.5 h-3.5 text-[#38BDF8]" />
                 <span>Joining Date (Editable) *</span>
               </label>
               <input
@@ -420,7 +420,7 @@ export function AddClientView({
                 required
                 value={joiningDate}
                 onChange={(e) => setJoiningDate(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none [color-scheme:dark]"
+                className="w-full rounded-lg border border-white/15 bg-[#0D131E] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#38BDF8] focus:outline-none [color-scheme:dark]"
               />
               <p className="mt-1 text-[11px] text-zinc-500 font-mono tabular-nums">
                 {joiningDate ? `Format: ${formatDDMMYYYY(joiningDate)}` : ''}
@@ -429,7 +429,7 @@ export function AddClientView({
 
             <div>
               <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 mb-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#B6FF00]" />
+                <Lock className="w-3.5 h-3.5 text-[#38BDF8]" />
                 <span>Membership End Date (Auto)</span>
               </label>
               <input
@@ -437,7 +437,7 @@ export function AddClientView({
                 readOnly
                 disabled
                 value={endDateFormatted || 'Select plan'}
-                className="w-full rounded-lg border border-white/[0.06] bg-[#121212] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#B6FF00] tabular-nums cursor-not-allowed"
+                className="w-full rounded-lg border border-white/[0.06] bg-[#0D131E] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#38BDF8] tabular-nums cursor-not-allowed"
               />
               <p className="mt-1 text-[11px] text-zinc-500">
                 Auto-fixed from plan ({selectedPlan?.durationMonths || 0} mo)
@@ -455,7 +455,7 @@ export function AddClientView({
                     ? formatCurrency(selectedPlan.price, currencySymbol)
                     : formatCurrency(0, currencySymbol)
                 }
-                className="w-full rounded-lg border border-white/[0.06] bg-[#121212] px-3.5 py-2.5 font-mono text-sm font-semibold text-white tabular-nums cursor-not-allowed"
+                className="w-full rounded-lg border border-white/[0.06] bg-[#0D131E] px-3.5 py-2.5 font-mono text-sm font-semibold text-white tabular-nums cursor-not-allowed"
               />
             </div>
 
@@ -464,7 +464,7 @@ export function AddClientView({
               <select
                 value={paymentStatus}
                 onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               >
                 <option value="Paid">Paid</option>
                 <option value="Partial">Partial</option>
@@ -477,7 +477,7 @@ export function AddClientView({
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               >
                 <option value="Card">Card</option>
                 <option value="UPI">UPI</option>
@@ -498,7 +498,7 @@ export function AddClientView({
                   max={selectedPlan?.price || 10000}
                   value={paidAmount}
                   onChange={(e) => setPaidAmount(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 font-mono text-sm text-white tabular-nums focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>
             )}
@@ -512,7 +512,7 @@ export function AddClientView({
                 value={transactionId}
                 onChange={(e) => setTransactionId(e.target.value)}
                 placeholder="Auto-generated if empty"
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
 
@@ -530,12 +530,12 @@ export function AddClientView({
                     className="w-14 h-14 rounded-lg object-cover border border-white/15"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-lg border border-dashed border-white/20 bg-[#121212] flex items-center justify-center text-xs text-zinc-500">
+                  <div className="w-14 h-14 rounded-lg border border-dashed border-white/20 bg-[#0D131E] flex items-center justify-center text-xs text-zinc-500">
                     Photo
                   </div>
                 )}
-                <label className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#222222] px-4 py-2 text-xs font-medium text-white hover:bg-white/10 cursor-pointer transition-colors">
-                  <Upload className="w-3.5 h-3.5 text-[#B6FF00]" />
+                <label className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#1A2436] px-4 py-2 text-xs font-medium text-white hover:bg-white/10 cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5 text-[#38BDF8]" />
                   <span>Upload Image (PNG/JPG)</span>
                   <input
                     type="file"
@@ -569,7 +569,7 @@ export function AddClientView({
           <button
             type="submit"
             disabled={submitting || !planId}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#B6FF00] text-sm font-semibold text-[#111111] hover:bg-[#c8ff3d] transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#38BDF8] text-sm font-semibold text-[#08101C] hover:bg-[#7DD3FC] transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
           >
             <UserPlus className="w-4 h-4" />
             <span>{submitting ? 'Booking & Sending Alerts...' : 'Save Client & Send Email/SMS'}</span>
@@ -578,7 +578,7 @@ export function AddClientView({
       </form>
 
       {/* Registered Clients Quick Management (Edit & Delete directly from Add Client) */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#181818] overflow-hidden">
+      <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 overflow-hidden">
         <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-base font-semibold text-white">
@@ -592,7 +592,7 @@ export function AddClientView({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#141414] text-xs font-medium text-zinc-400 border-b border-white/[0.08]">
+            <thead className="bg-[#101622] text-xs font-medium text-zinc-400 border-b border-white/[0.08]">
               <tr>
                 <th className="px-4 py-3">Client ID</th>
                 <th className="px-4 py-3">Name</th>
@@ -619,7 +619,7 @@ export function AddClientView({
               ) : (
                 clients.map((c) => (
                   <tr key={c._id} className="hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 font-mono text-xs text-[#B6FF00] tabular-nums">{c.clientId}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#38BDF8] tabular-nums">{c.clientId}</td>
                     <td className="px-4 py-3 font-medium text-white">{c.fullName}</td>
                     <td className="px-4 py-3 font-mono text-xs text-zinc-300 tabular-nums">{c.phone}</td>
                     <td className="px-4 py-3 font-mono text-xs text-zinc-300 tabular-nums">
@@ -645,7 +645,7 @@ export function AddClientView({
                           type="button"
                           onClick={() => onEditClient(c)}
                           title="Edit Client"
-                          className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#222222] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-white/10"
+                          className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#1A2436] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-white/10"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>Edit</span>

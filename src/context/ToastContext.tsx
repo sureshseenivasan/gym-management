@@ -40,10 +40,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-white/10 bg-[#1B1B1B] px-4 py-3 text-sm text-white shadow-2xl"
+            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-slate-400/15 bg-[#131B29] px-4 py-3 text-sm text-white shadow-2xl"
           >
-            {toast.kind === 'success' && <CheckCircle2 className="w-4 h-4 text-[#B6FF00] shrink-0 mt-0.5" />}
-            {toast.kind === 'error' && <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />}
+            {toast.kind === 'success' && <CheckCircle2 className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />}
+            {toast.kind === 'error' && <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
             {toast.kind === 'info' && <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />}
             <span className="flex-1 leading-snug text-zinc-100">{toast.message}</span>
             <button

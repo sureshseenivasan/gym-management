@@ -77,7 +77,7 @@ export function SettingsView() {
       {/* Club & Admin Profile */}
       <form
         onSubmit={handleSaveProfile}
-        className="rounded-xl border border-white/[0.08] bg-[#181818] p-6 space-y-5"
+        className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-6 space-y-5"
       >
         <div className="border-b border-white/[0.08] pb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -99,7 +99,7 @@ export function SettingsView() {
               required
               value={gymName}
               onChange={(e) => setGymName(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
           <div>
@@ -107,7 +107,7 @@ export function SettingsView() {
             <select
               value="₹"
               onChange={() => setCurrencySymbol('₹')}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
             >
               <option value="₹">₹ (INR)</option>
             </select>
@@ -118,7 +118,7 @@ export function SettingsView() {
               type="text"
               value={gymAddress}
               onChange={(e) => setGymAddress(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
           <div>
@@ -127,7 +127,7 @@ export function SettingsView() {
               type="text"
               value={gymPhone}
               onChange={(e) => setGymPhone(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
           <div>
@@ -137,7 +137,7 @@ export function SettingsView() {
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
           <div>
@@ -148,7 +148,7 @@ export function SettingsView() {
               minLength={3}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
           <div className="sm:col-span-2">
@@ -158,7 +158,7 @@ export function SettingsView() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
         </div>
@@ -167,7 +167,7 @@ export function SettingsView() {
           <button
             type="submit"
             disabled={savingProfile}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#B6FF00] px-5 py-2.5 text-xs font-semibold text-[#111111] hover:bg-[#c8ff3d] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#38BDF8] px-5 py-2.5 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC] disabled:opacity-60"
           >
             <Save className="w-4 h-4" />
             <span>{savingProfile ? 'Saving...' : 'Save Club Settings'}</span>
@@ -178,10 +178,10 @@ export function SettingsView() {
       {/* Password & Recovery Security */}
       <form
         onSubmit={handleSaveSecurity}
-        className="rounded-xl border border-white/[0.08] bg-[#181818] p-6 space-y-5"
+        className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-6 space-y-5"
       >
         <div className="border-b border-white/[0.08] pb-4 flex items-center gap-2.5">
-          <Shield className="w-4 h-4 text-[#B6FF00]" />
+          <Shield className="w-4 h-4 text-[#38BDF8]" />
           <div>
             <h2 className="font-display text-lg font-semibold text-white">Admin Credentials & Recovery</h2>
             <p className="text-xs text-zinc-400 mt-0.5">
@@ -198,7 +198,7 @@ export function SettingsView() {
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
           <div>
@@ -211,7 +211,7 @@ export function SettingsView() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Min 8 chars"
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
           <div>
@@ -224,7 +224,7 @@ export function SettingsView() {
               value={recoveryKey}
               onChange={(e) => setRecoveryKey(e.target.value)}
               placeholder="Min 6 chars"
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
         </div>
@@ -233,9 +233,9 @@ export function SettingsView() {
           <button
             type="submit"
             disabled={savingSecurity}
-            className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#222222] px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#1A2436] px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-60"
           >
-            <Shield className="w-4 h-4 text-[#B6FF00]" />
+            <Shield className="w-4 h-4 text-[#38BDF8]" />
             <span>{savingSecurity ? 'Updating...' : 'Update Security Credentials'}</span>
           </button>
         </div>

@@ -79,7 +79,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
         role="dialog"
         aria-modal="true"
       >
-        <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#1B1B1B] p-6 shadow-2xl my-8">
+        <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#131B29] p-6 shadow-2xl my-8">
           <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
             <div>
               <h3 className="font-display text-xl font-semibold text-white">Edit Client Details</h3>
@@ -99,7 +99,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 mb-1">
-                <Lock className="w-3 h-3 text-[#B6FF00]" />
+                <Lock className="w-3 h-3 text-[#38BDF8]" />
                 <span>Joining Date (Non-Editable)</span>
               </label>
               <input
@@ -107,12 +107,12 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
                 readOnly
                 disabled
                 value={client.joiningDateFormatted}
-                className="w-full rounded-lg border border-white/[0.06] bg-[#121212] px-3 py-2 font-mono text-sm text-zinc-400 tabular-nums cursor-not-allowed"
+                className="w-full rounded-lg border border-white/[0.06] bg-[#0D131E] px-3 py-2 font-mono text-sm text-zinc-400 tabular-nums cursor-not-allowed"
               />
             </div>
             <div>
               <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 mb-1">
-                <Lock className="w-3 h-3 text-[#B6FF00]" />
+                <Lock className="w-3 h-3 text-[#38BDF8]" />
                 <span>End Date (Non-Editable)</span>
               </label>
               <input
@@ -120,7 +120,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
                 readOnly
                 disabled
                 value={client.membershipEndDateFormatted}
-                className="w-full rounded-lg border border-white/[0.06] bg-[#121212] px-3 py-2 font-mono text-sm text-zinc-400 tabular-nums cursor-not-allowed"
+                className="w-full rounded-lg border border-white/[0.06] bg-[#0D131E] px-3 py-2 font-mono text-sm text-zinc-400 tabular-nums cursor-not-allowed"
               />
             </div>
           </div>
@@ -139,7 +139,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
             <div>
@@ -149,7 +149,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
             <div>
@@ -159,7 +159,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -168,7 +168,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value as 'Male' | 'Female' | 'Other')}
-                  className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                 >
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
@@ -184,7 +184,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
                   max={100}
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 font-mono text-sm text-white tabular-nums focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>
             </div>
@@ -196,7 +196,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
                 required
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
 
@@ -207,7 +207,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
                 required
                 value={emergencyContact}
                 onChange={(e) => setEmergencyContact(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
 
@@ -216,7 +216,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
               <select
                 value={paymentStatus}
                 onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               >
                 <option value="Paid">Paid</option>
                 <option value="Partial">Partial</option>
@@ -245,7 +245,7 @@ export function EditClientModal({ client, onClose, onUpdated, onDeleted }: EditC
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-lg bg-[#B6FF00] text-sm font-semibold text-[#111111] hover:bg-[#c8ff3d] disabled:opacity-60"
+                  className="px-5 py-2 rounded-lg bg-[#38BDF8] text-sm font-semibold text-[#08101C] hover:bg-[#7DD3FC] disabled:opacity-60"
                 >
                   {submitting ? 'Saving...' : 'Save Changes'}
                 </button>

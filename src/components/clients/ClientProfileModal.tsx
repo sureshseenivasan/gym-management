@@ -57,8 +57,8 @@ export function ClientProfileModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-3xl rounded-xl border border-white/10 bg-[#181818] shadow-2xl my-8 overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-[#141414]">
+      <div className="w-full max-w-3xl rounded-xl border border-white/10 bg-[#131B29] shadow-2xl my-8 overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-[#101622]">
           <h3 className="font-display text-lg font-semibold text-white">Client Profile</h3>
           <button
             type="button"
@@ -72,8 +72,8 @@ export function ClientProfileModal({
 
         {loading || !client ? (
           <div className="p-8 space-y-4">
-            <div className="h-20 rounded-lg bg-[#222222] animate-pulse" />
-            <div className="h-40 rounded-lg bg-[#222222] animate-pulse" />
+            <div className="h-20 rounded-lg bg-[#1A2436] animate-pulse" />
+            <div className="h-40 rounded-lg bg-[#1A2436] animate-pulse" />
           </div>
         ) : (
           <div className="p-6 space-y-6 max-h-[82vh] overflow-y-auto">
@@ -89,7 +89,7 @@ export function ClientProfileModal({
                     className="w-16 h-16 rounded-xl object-cover border border-white/15 shrink-0"
                   />
                 ) : (
-                  <div className="w-16 h-16 rounded-xl bg-[#262626] flex items-center justify-center font-display text-xl font-bold text-[#B6FF00] shrink-0">
+                  <div className="w-16 h-16 rounded-xl bg-[#1E293B] flex items-center justify-center font-display text-xl font-bold text-[#38BDF8] shrink-0">
                     {client.fullName
                       .split(' ')
                       .map((n) => n[0])
@@ -124,9 +124,9 @@ export function ClientProfileModal({
                       setSendingMsg(false);
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#222222] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1A2436] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 disabled:opacity-60"
                 >
-                  <Send className="w-3.5 h-3.5 text-[#B6FF00]" />
+                  <Send className="w-3.5 h-3.5 text-[#38BDF8]" />
                   <span>{sendingMsg ? 'Sending...' : 'Booking Email/SMS'}</span>
                 </button>
                 <button
@@ -143,7 +143,7 @@ export function ClientProfileModal({
                       setSendingExpiry(false);
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#B6FF00]/40 bg-[#B6FF00]/10 px-3 py-2 text-xs font-medium text-[#B6FF00] hover:bg-[#B6FF00]/20 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-2 text-xs font-medium text-[#38BDF8] hover:bg-[#38BDF8]/20 disabled:opacity-60"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{sendingExpiry ? 'Sending...' : 'Expiry Alert'}</span>
@@ -151,7 +151,7 @@ export function ClientProfileModal({
                 <button
                   type="button"
                   onClick={() => onEdit(client)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#222222] px-3 py-2 text-xs font-medium text-white hover:bg-white/10"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1A2436] px-3 py-2 text-xs font-medium text-white hover:bg-white/10"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Edit</span>
@@ -159,7 +159,7 @@ export function ClientProfileModal({
                 <button
                   type="button"
                   onClick={() => onRenew(client)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#B6FF00] px-3.5 py-2 text-xs font-semibold text-[#111111] hover:bg-[#c8ff3d]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3.5 py-2 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC]"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Renew Membership</span>
@@ -203,7 +203,7 @@ export function ClientProfileModal({
                     <Calendar className="w-3.5 h-3.5" />
                     Membership End Date
                   </span>
-                  <span className="font-mono font-semibold text-[#B6FF00] tabular-nums">
+                  <span className="font-mono font-semibold text-[#38BDF8] tabular-nums">
                     {client.membershipEndDateFormatted}
                   </span>
                 </div>
@@ -227,7 +227,7 @@ export function ClientProfileModal({
               </h5>
               <div className="overflow-x-auto rounded-lg border border-white/[0.08]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#141414] text-zinc-400 border-b border-white/[0.08]">
+                  <thead className="bg-[#101622] text-zinc-400 border-b border-white/[0.08]">
                     <tr>
                       <th className="px-3.5 py-2.5 font-medium">Type</th>
                       <th className="px-3.5 py-2.5 font-medium">Plan</th>
@@ -264,7 +264,7 @@ export function ClientProfileModal({
               </h5>
               <div className="overflow-x-auto rounded-lg border border-white/[0.08]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#141414] text-zinc-400 border-b border-white/[0.08]">
+                  <thead className="bg-[#101622] text-zinc-400 border-b border-white/[0.08]">
                     <tr>
                       <th className="px-3.5 py-2.5 font-medium">Receipt</th>
                       <th className="px-3.5 py-2.5 font-medium">Date</th>
@@ -284,7 +284,7 @@ export function ClientProfileModal({
                         <td className="px-3.5 py-2.5">
                           <PaymentStatusBadge status={p.paymentStatus} />
                         </td>
-                        <td className="px-3.5 py-2.5 font-mono text-right text-[#B6FF00] tabular-nums">
+                        <td className="px-3.5 py-2.5 font-mono text-right text-[#38BDF8] tabular-nums">
                           {formatCurrency(p.paidAmount, currencySymbol)}
                         </td>
                       </tr>

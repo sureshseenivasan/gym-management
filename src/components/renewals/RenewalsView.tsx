@@ -54,7 +54,7 @@ export function RenewalsView({
   return (
     <div className="space-y-6">
       {/* Clients Ready for Renewal */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#181818] overflow-hidden">
+      <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 overflow-hidden">
         <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-lg font-semibold text-white">Membership Renewal Queue</h2>
@@ -69,14 +69,14 @@ export function RenewalsView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search client to renew..."
-              className="w-full rounded-lg border border-white/10 bg-[#121212] pl-9 pr-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] pl-9 pr-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#141414] text-xs font-medium text-zinc-400 border-b border-white/[0.08]">
+            <thead className="bg-[#101622] text-xs font-medium text-zinc-400 border-b border-white/[0.08]">
               <tr>
                 <th className="px-4 py-3">Client ID</th>
                 <th className="px-4 py-3">Client</th>
@@ -103,12 +103,12 @@ export function RenewalsView({
               ) : (
                 filteredClients.map((c) => (
                   <tr key={c._id} className="hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 font-mono text-xs text-[#B6FF00] tabular-nums">{c.clientId}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#38BDF8] tabular-nums">{c.clientId}</td>
                     <td className="px-4 py-3">
                       <button
                         type="button"
                         onClick={() => onViewProfile(c._id)}
-                        className="font-medium text-white hover:text-[#B6FF00] text-left"
+                        className="font-medium text-white hover:text-[#38BDF8] text-left"
                       >
                         {c.fullName}
                       </button>
@@ -128,7 +128,7 @@ export function RenewalsView({
                       <button
                         type="button"
                         onClick={() => onRenewClient(c)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#B6FF00] px-3 py-1.5 text-xs font-semibold text-[#111111] hover:bg-[#c8ff3d] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3 py-1.5 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC] whitespace-nowrap shrink-0"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>Renew Membership</span>
@@ -143,16 +143,16 @@ export function RenewalsView({
       </div>
 
       {/* Preserved Renewal History */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#181818] overflow-hidden">
+      <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 overflow-hidden">
         <div className="px-5 py-4 border-b border-white/[0.08] flex items-center gap-2.5">
-          <History className="w-4 h-4 text-[#B6FF00]" />
+          <History className="w-4 h-4 text-[#38BDF8]" />
           <h3 className="font-display text-base font-semibold text-white">
             Membership Renewal Ledger ({renewals.length})
           </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#141414] text-zinc-400 border-b border-white/[0.08]">
+            <thead className="bg-[#101622] text-zinc-400 border-b border-white/[0.08]">
               <tr>
                 <th className="px-4 py-3">Client ID</th>
                 <th className="px-4 py-3">Client Name</th>
@@ -172,7 +172,7 @@ export function RenewalsView({
               ) : (
                 renewals.map((r) => (
                   <tr key={r._id} className="hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 font-mono text-[#B6FF00] tabular-nums">{r.clientId}</td>
+                    <td className="px-4 py-3 font-mono text-[#38BDF8] tabular-nums">{r.clientId}</td>
                     <td className="px-4 py-3 font-medium text-white">{r.clientName}</td>
                     <td className="px-4 py-3 text-zinc-300">{r.planName}</td>
                     <td className="px-4 py-3 font-mono text-zinc-300 tabular-nums">{r.startDateFormatted}</td>

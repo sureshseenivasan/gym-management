@@ -90,7 +90,7 @@ export function RenewMembershipModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-xl rounded-xl border border-white/10 bg-[#1B1B1B] p-6 shadow-2xl my-8">
+      <div className="w-full max-w-xl rounded-xl border border-white/10 bg-[#131B29] p-6 shadow-2xl my-8">
         <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
           <div>
             <h3 className="font-display text-xl font-semibold text-white">Renew Membership</h3>
@@ -109,7 +109,7 @@ export function RenewMembershipModal({
         </div>
 
         {/* Current Membership Summary */}
-        <div className="mt-4 rounded-lg border border-white/[0.08] bg-[#141414] p-4 space-y-2 text-xs">
+        <div className="mt-4 rounded-lg border border-white/[0.08] bg-[#101622] p-4 space-y-2 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-zinc-400">Current Plan</span>
             <span className="font-medium text-white">{client.planName}</span>
@@ -142,7 +142,7 @@ export function RenewMembershipModal({
             <select
               value={planId}
               onChange={(e) => setPlanId(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2.5 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2.5 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
             >
               {(activePlans.length > 0 ? activePlans : plans).map((p) => (
                 <option key={p._id} value={p._id}>
@@ -156,7 +156,7 @@ export function RenewMembershipModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 mb-1">
-                <Lock className="w-3 h-3 text-[#B6FF00]" />
+                <Lock className="w-3 h-3 text-[#38BDF8]" />
                 <span>Original Joining Date</span>
               </label>
               <input
@@ -164,12 +164,12 @@ export function RenewMembershipModal({
                 readOnly
                 disabled
                 value={preview?.joiningDateFormatted || client.joiningDateFormatted}
-                className="w-full rounded-lg border border-white/[0.06] bg-[#121212] px-3 py-2 font-mono text-sm text-zinc-400 tabular-nums cursor-not-allowed"
+                className="w-full rounded-lg border border-white/[0.06] bg-[#0D131E] px-3 py-2 font-mono text-sm text-zinc-400 tabular-nums cursor-not-allowed"
               />
             </div>
             <div>
               <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 mb-1">
-                <Lock className="w-3 h-3 text-[#B6FF00]" />
+                <Lock className="w-3 h-3 text-[#38BDF8]" />
                 <span>New Calculated End Date</span>
               </label>
               <input
@@ -177,7 +177,7 @@ export function RenewMembershipModal({
                 readOnly
                 disabled
                 value={preview?.membershipEndDateFormatted || 'Calculating...'}
-                className="w-full rounded-lg border border-white/[0.06] bg-[#121212] px-3 py-2 font-mono text-sm font-semibold text-[#B6FF00] tabular-nums cursor-not-allowed"
+                className="w-full rounded-lg border border-white/[0.06] bg-[#0D131E] px-3 py-2 font-mono text-sm font-semibold text-[#38BDF8] tabular-nums cursor-not-allowed"
               />
             </div>
           </div>
@@ -188,7 +188,7 @@ export function RenewMembershipModal({
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               >
                 <option value="Card">Card</option>
                 <option value="UPI">UPI</option>
@@ -201,7 +201,7 @@ export function RenewMembershipModal({
               <select
                 value={paymentStatus}
                 onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               >
                 <option value="Paid">Paid</option>
                 <option value="Partial">Partial</option>
@@ -222,7 +222,7 @@ export function RenewMembershipModal({
                 max={preview?.amount || 10000}
                 value={paidAmount}
                 onChange={(e) => setPaidAmount(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 font-mono text-sm text-white tabular-nums focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
           )}
@@ -237,7 +237,7 @@ export function RenewMembershipModal({
                 value={transactionId}
                 onChange={(e) => setTransactionId(e.target.value)}
                 placeholder="Auto-generated if empty"
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
             <div>
@@ -247,7 +247,7 @@ export function RenewMembershipModal({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Renewal notes"
-                className="w-full rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-[#B6FF00] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
           </div>
@@ -263,7 +263,7 @@ export function RenewMembershipModal({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#B6FF00] text-sm font-semibold text-[#111111] hover:bg-[#c8ff3d] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#38BDF8] text-sm font-semibold text-[#08101C] hover:bg-[#7DD3FC] disabled:opacity-60"
             >
               <RefreshCw className="w-4 h-4" />
               <span>

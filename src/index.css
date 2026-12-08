@@ -4,16 +4,16 @@
   --font-display: "Outfit", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --color-obsidian: #111111;
-  --color-charcoal: #1F1F1F;
-  --color-lime: #B6FF00;
+  --color-obsidian: #0B0F17;
+  --color-charcoal: #131B29;
+  --color-sapphire: #38BDF8;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #111111;
-    color: #F5F6F7;
+    background-color: #0B0F17;
+    color: #F1F5F9;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -25,23 +25,23 @@
   }
 }
 
-/* Custom subtle dark scrollbars */
+/* Custom subtle dark slate scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #141414;
+  background: #0D131E;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2f2f2f;
+  background: #243247;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #444444;
+  background: #334663;
 }
 
 /* Print styling for payment receipts */

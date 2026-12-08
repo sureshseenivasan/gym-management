@@ -182,13 +182,13 @@ export function ReportsView({
       {/* KPI Overview */}
       {data && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-4">
+          <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-4">
             <p className="text-xs text-zinc-400">Registered Clients</p>
             <p className="mt-1.5 font-mono text-xl font-bold text-white tabular-nums">
               {data.summary.totalClients}
             </p>
           </div>
-          <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-4">
+          <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-4">
             <p className="text-xs text-zinc-400">Active / Expired</p>
             <p className="mt-1.5 font-mono text-xl font-bold text-white tabular-nums">
               <span className="text-emerald-400">{data.summary.activeCount}</span>
@@ -196,15 +196,15 @@ export function ReportsView({
               <span className="text-red-400">{data.summary.expiredCount}</span>
             </p>
           </div>
-          <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-4">
+          <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-4">
             <p className="text-xs text-zinc-400">Total Renewals</p>
             <p className="mt-1.5 font-mono text-xl font-bold text-white tabular-nums">
               {data.summary.renewalsCount}
             </p>
           </div>
-          <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-4">
+          <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-4">
             <p className="text-xs text-zinc-400">Revenue Collected</p>
-            <p className="mt-1.5 font-mono text-xl font-bold text-[#B6FF00] tabular-nums">
+            <p className="mt-1.5 font-mono text-xl font-bold text-[#38BDF8] tabular-nums">
               {formatCurrency(data.summary.totalCollected, currencySymbol)}
             </p>
           </div>
@@ -212,7 +212,7 @@ export function ReportsView({
       )}
 
       {/* Report Selector & Export Buttons */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {REPORT_TABS.map((t) => (
             <button
@@ -221,7 +221,7 @@ export function ReportsView({
               onClick={() => setTab(t.id)}
               className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 tab === t.id
-                  ? 'bg-[#B6FF00] text-[#111111] font-semibold'
+                  ? 'bg-[#38BDF8] text-[#08101C] font-semibold'
                   : 'text-zinc-300 hover:bg-white/[0.05] hover:text-white'
               }`}
             >
@@ -235,7 +235,7 @@ export function ReportsView({
             type="button"
             disabled={!data}
             onClick={() => handleExport('pdf')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#222222] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1A2436] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap"
           >
             <FileText className="w-3.5 h-3.5 text-red-400" />
             <span>Export PDF</span>
@@ -244,7 +244,7 @@ export function ReportsView({
             type="button"
             disabled={!data}
             onClick={() => handleExport('excel')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#222222] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1A2436] px-3 py-2 text-xs font-medium text-white hover:bg-white/10 whitespace-nowrap"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
             <span>Export Excel</span>
@@ -253,7 +253,7 @@ export function ReportsView({
             type="button"
             disabled={!data}
             onClick={() => handleExport('csv')}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#B6FF00] px-3 py-2 text-xs font-semibold text-[#111111] hover:bg-[#c8ff3d] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3 py-2 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC] whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
@@ -262,7 +262,7 @@ export function ReportsView({
       </div>
 
       {/* Active Report Table */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#181818] overflow-hidden">
+      <div className="rounded-xl border border-white/[0.08] bg-[#131B29]/85 overflow-hidden">
         <div className="overflow-x-auto">
           {loading || !data ? (
             <div className="p-8 text-center text-xs text-zinc-400">Generating report...</div>
@@ -282,7 +282,7 @@ export function ReportsView({
 
               return (
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#141414] text-zinc-400 border-b border-white/[0.08]">
+                  <thead className="bg-[#101622] text-zinc-400 border-b border-white/[0.08]">
                     <tr>
                       <th className="px-4 py-3">Client ID</th>
                       <th className="px-4 py-3">Name</th>
@@ -304,7 +304,7 @@ export function ReportsView({
                     ) : (
                       rows.map((c) => (
                         <tr key={c._id} className="hover:bg-white/[0.02]">
-                          <td className="px-4 py-3 font-mono text-[#B6FF00]">{c.clientId}</td>
+                          <td className="px-4 py-3 font-mono text-[#38BDF8]">{c.clientId}</td>
                           <td className="px-4 py-3 font-medium text-white">{c.fullName}</td>
                           <td className="px-4 py-3 font-mono text-zinc-300 tabular-nums">{c.phone}</td>
                           <td className="px-4 py-3 text-zinc-300">{c.planName}</td>
@@ -329,7 +329,7 @@ export function ReportsView({
             })()
           ) : tab === 'renewals' ? (
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#141414] text-zinc-400 border-b border-white/[0.08]">
+              <thead className="bg-[#101622] text-zinc-400 border-b border-white/[0.08]">
                 <tr>
                   <th className="px-4 py-3">Client ID</th>
                   <th className="px-4 py-3">Client Name</th>
@@ -349,7 +349,7 @@ export function ReportsView({
                 ) : (
                   data.datasets.renewals.map((r) => (
                     <tr key={r._id} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-3 font-mono text-[#B6FF00]">{r.clientId}</td>
+                      <td className="px-4 py-3 font-mono text-[#38BDF8]">{r.clientId}</td>
                       <td className="px-4 py-3 font-medium text-white">{r.clientName}</td>
                       <td className="px-4 py-3 text-zinc-300">{r.planName}</td>
                       <td className="px-4 py-3 font-mono text-zinc-300 tabular-nums">{r.startDateFormatted}</td>
@@ -364,7 +364,7 @@ export function ReportsView({
             </table>
           ) : tab === 'payments' ? (
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#141414] text-zinc-400 border-b border-white/[0.08]">
+              <thead className="bg-[#101622] text-zinc-400 border-b border-white/[0.08]">
                 <tr>
                   <th className="px-4 py-3">Receipt #</th>
                   <th className="px-4 py-3">Client</th>
@@ -385,7 +385,7 @@ export function ReportsView({
                 ) : (
                   data.datasets.payments.map((p) => (
                     <tr key={p._id} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-3 font-mono text-[#B6FF00]">{p.receiptNumber}</td>
+                      <td className="px-4 py-3 font-mono text-[#38BDF8]">{p.receiptNumber}</td>
                       <td className="px-4 py-3 font-medium text-white">
                         {p.clientName} ({p.clientId})
                       </td>
@@ -394,7 +394,7 @@ export function ReportsView({
                       <td className="px-4 py-3">
                         <PaymentStatusBadge status={p.paymentStatus} />
                       </td>
-                      <td className="px-4 py-3 font-mono text-right text-[#B6FF00] tabular-nums">
+                      <td className="px-4 py-3 font-mono text-right text-[#38BDF8] tabular-nums">
                         {formatCurrency(p.paidAmount, currencySymbol)}
                       </td>
                       <td className="px-4 py-3 font-mono text-right text-white tabular-nums">
@@ -407,7 +407,7 @@ export function ReportsView({
             </table>
           ) : (
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#141414] text-zinc-400 border-b border-white/[0.08]">
+              <thead className="bg-[#101622] text-zinc-400 border-b border-white/[0.08]">
                 <tr>
                   <th className="px-4 py-3">Month</th>
                   <th className="px-4 py-3 text-right">Transactions</th>
@@ -433,7 +433,7 @@ export function ReportsView({
                       <td className="px-4 py-3 font-mono text-right text-zinc-300 tabular-nums">
                         {formatCurrency(m.billed, currencySymbol)}
                       </td>
-                      <td className="px-4 py-3 font-mono text-right text-[#B6FF00] font-semibold tabular-nums">
+                      <td className="px-4 py-3 font-mono text-right text-[#38BDF8] font-semibold tabular-nums">
                         {formatCurrency(m.collected, currencySymbol)}
                       </td>
                       <td className="px-4 py-3 font-mono text-right text-amber-400 tabular-nums">

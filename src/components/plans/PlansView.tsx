@@ -120,7 +120,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#B6FF00] px-4 py-2.5 text-xs font-semibold text-[#111111] hover:bg-[#c8ff3d] whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#38BDF8] px-4 py-2.5 text-xs font-semibold text-[#08101C] hover:bg-[#7DD3FC] whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Create Plan</span>
@@ -131,12 +131,12 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
         {plans.map((plan) => (
           <div
             key={plan._id}
-            className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#181818] p-6 hover:border-white/20 transition-colors"
+            className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#131B29]/85 p-6 hover:border-white/20 transition-colors"
           >
             <div>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-mono text-xs text-[#B6FF00] tabular-nums">
+                  <p className="font-mono text-xs text-[#38BDF8] tabular-nums">
                     {plan.durationMonths} {plan.durationMonths === 1 ? 'Month' : 'Months'}
                   </p>
                   <h3 className="font-display text-lg font-bold text-white mt-1">{plan.name}</h3>
@@ -162,7 +162,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
               <ul className="mt-5 space-y-2 border-t border-white/[0.08] pt-4">
                 {plan.features.map((feat, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-zinc-300">
-                    <Check className="w-3.5 h-3.5 text-[#B6FF00] shrink-0 mt-0.5" />
+                    <Check className="w-3.5 h-3.5 text-[#38BDF8] shrink-0 mt-0.5" />
                     <span>{feat}</span>
                   </li>
                 ))}
@@ -173,7 +173,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
               <button
                 type="button"
                 onClick={() => openEdit(plan)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#222222] px-3 py-2 text-xs font-medium text-white hover:bg-white/10"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#1A2436] px-3 py-2 text-xs font-medium text-white hover:bg-white/10"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Edit Plan</span>
@@ -198,7 +198,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg rounded-xl border border-white/10 bg-[#1B1B1B] p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-xl border border-white/10 bg-[#131B29] p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
               <h3 className="font-display text-lg font-semibold text-white">
                 {editing ? 'Configure Membership Plan' : 'Create Membership Plan'}
@@ -221,7 +221,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. 6 Months Membership"
-                  className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>
 
@@ -237,7 +237,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
                     max={60}
                     value={durationMonths}
                     onChange={(e) => setDurationMonths(e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 font-mono text-sm text-white tabular-nums focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -251,7 +251,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
                     step="0.01"
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 font-mono text-sm text-white tabular-nums focus:border-[#B6FF00] focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 font-mono text-sm text-white tabular-nums focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -263,7 +263,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Short plan summary"
-                  className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>
 
@@ -275,7 +275,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
                   rows={3}
                   value={featuresText}
                   onChange={(e) => setFeaturesText(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-[#121212] px-3.5 py-2 text-sm text-white focus:border-[#B6FF00] focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#0D131E] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>
 
@@ -284,7 +284,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="accent-[#B6FF00] rounded"
+                  className="accent-[#38BDF8] rounded"
                 />
                 <span>Plan is active and available for new registrations & renewals</span>
               </label>
@@ -300,7 +300,7 @@ export function PlansView({ plans, currencySymbol, onChanged }: PlansViewProps) 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-lg bg-[#B6FF00] text-sm font-semibold text-[#111111] hover:bg-[#c8ff3d] disabled:opacity-60"
+                  className="px-5 py-2 rounded-lg bg-[#38BDF8] text-sm font-semibold text-[#08101C] hover:bg-[#7DD3FC] disabled:opacity-60"
                 >
                   {submitting ? 'Saving...' : editing ? 'Update Plan' : 'Create Plan'}
                 </button>
