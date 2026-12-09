@@ -37,7 +37,13 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
 
   const data = await res.json().catch(() => ({}));
 
-  if (res.status === 401 && inMemoryToken && !url.startsWith('/api/auth/login')) {
+  if (
+    res.status === 401 &&
+    inMemoryToken &&
+    !url.startsWith('/api/auth/login') &&
+    !url.startsWith('/api/auth/password') &&
+    !url.startsWith('/api/auth/forgot-password')
+  ) {
     onUnauthorizedCallback?.();
   }
 

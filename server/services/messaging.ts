@@ -53,6 +53,9 @@ async function dispatchEmail(params: {
       host: smtp.host,
       port: smtp.port,
       secure: smtp.port === 465,
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
       auth: {
         user: smtp.user,
         pass: smtp.pass,
@@ -71,13 +74,35 @@ async function dispatchEmail(params: {
       providerNote: `Delivered via SMTP (${smtp.host})`,
     };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'SMTP delivery failed';
-    console.error('Email dispatch error:', msg);
+    const rawMsg = err instanceof Error ? err.message : 'SMTP delivery failed';
+    const providerNote = rawMsg.includes('525') || rawMsg.toLowerCase().includes('unauthorized ip')
+      ? `SMTP rejected the cloud server IP (${rawMsg}). Deactivate "Authorized IPs" in your SMTP provider (e.g. Brevo Security -> Authorized IPs) or use Gmail App Password.`
+      : rawMsg;
+    console.log('[EMAIL OUTBOX NOTICE]', providerNote);
     return {
       status: 'failed',
-      providerNote: msg,
+      providerNote,
     };
   }
+}
+
+function normalizeE164Phone(raw: string): string {
+  const cleaned = raw.trim().replace(/[\s()-]/g, '');
+  if (!cleaned) return '';
+  if (cleaned.startsWith('+')) {
+    return `+${cleaned.slice(1).replace(/\D/g, '')}`;
+  }
+  const digits = cleaned.replace(/\D/g, '');
+  if (digits.startsWith('00') && digits.length > 4) {
+    return `+${digits.slice(2)}`;
+  }
+  if (digits.length === 11 && digits.startsWith('0')) {
+    return `+91${digits.slice(1)}`;
+  }
+  if (digits.length === 10 && /^[6-9]/.test(digits)) {
+    return `+91${digits}`;
+  }
+  return digits ? `+${digits}` : '';
 }
 
 async function dispatchSms(params: {
@@ -93,14 +118,26 @@ async function dispatchSms(params: {
     };
   }
 
+  const normalizedTo = normalizeE164Phone(params.to);
+  const normalizedFrom = twilio.fromNumber.trim().replace(/[\s()-]/g, '');
+
+  if (!normalizedTo || normalizedTo.length < 8) {
+    const note = `Invalid recipient phone format (${params.to}). Expected E.164 format such as +919876543210.`;
+    console.log('[SMS OUTBOX NOTICE]', note);
+    return {
+      status: 'failed',
+      providerNote: note,
+    };
+  }
+
   try {
     const endpoint = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(
       twilio.accountSid
     )}/Messages.json`;
 
     const form = new URLSearchParams({
-      To: params.to.trim(),
-      From: twilio.fromNumber,
+      To: normalizedTo,
+      From: normalizedFrom,
       Body: params.body,
     });
 
@@ -112,13 +149,28 @@ async function dispatchSms(params: {
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       body: form.toString(),
+      signal: AbortSignal.timeout(10000),
     });
 
     if (!response.ok) {
       const errText = await response.text();
+      let twilioMsg = errText.slice(0, 180);
+      try {
+        const parsed = JSON.parse(errText) as { message?: string; code?: number };
+        if (parsed.message) twilioMsg = parsed.message;
+      } catch {
+        // use raw text slice
+      }
+
+      const lower = twilioMsg.toLowerCase();
+      const note =
+        lower.includes('trial') || lower.includes('unverified') || lower.includes('limited parameter')
+          ? `Twilio trial account restriction (${twilioMsg}). Verify ${normalizedTo} in Twilio Verified Caller IDs, confirm TWILIO_FROM_NUMBER is your Twilio E.164 number, or upgrade your Twilio account.`
+          : `Twilio delivery rejected (${response.status}): ${twilioMsg}`;
+      console.log('[SMS OUTBOX NOTICE]', note);
       return {
         status: 'failed',
-        providerNote: `Twilio error (${response.status}): ${errText.slice(0, 180)}`,
+        providerNote: note,
       };
     }
 
@@ -127,8 +179,8 @@ async function dispatchSms(params: {
       providerNote: 'Delivered via Twilio SMS API',
     };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'SMS delivery failed';
-    console.error('SMS dispatch error:', msg);
+    const msg = err instanceof Error ? err.message : 'SMS delivery unavailable';
+    console.log('[SMS OUTBOX NOTICE]', msg);
     return {
       status: 'failed',
       providerNote: msg,

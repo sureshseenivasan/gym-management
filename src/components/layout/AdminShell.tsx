@@ -50,7 +50,7 @@ const SECTION_TITLES: Record<NavSection, string> = {
   payments: 'Payment Ledger',
   expiring: 'Expiring Memberships & Alerts',
   reports: 'Analytics & Reports',
-  settings: 'Club & Security Settings',
+  settings: 'Club & Admin Settings',
 };
 
 export function AdminShell({

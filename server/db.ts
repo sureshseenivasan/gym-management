@@ -252,16 +252,19 @@ export async function initDatabase(): Promise<{ mode: 'mongodb' | 'local-store' 
   if (mongoUri) {
     try {
       await mongoose.connect(mongoUri, {
-        serverSelectionTimeoutMS: 3000,
-        connectTimeoutMS: 3000,
+        serverSelectionTimeoutMS: 5000,
+        connectTimeoutMS: 5000,
+        family: 4,
       });
       useMongo = true;
       await seedMongoIfEmpty();
       console.log('Connected to MongoDB via Mongoose');
       return { mode: 'mongodb' };
     } catch (err) {
-      console.error('MongoDB connection failed, falling back to local persistent store:', err);
+      const reason = err instanceof Error ? err.message : String(err);
+      console.log(`[DB FALLBACK] MongoDB unavailable (${reason}); using local persistent store.`);
       useMongo = false;
+      await mongoose.disconnect().catch(() => {});
     }
   }
 
@@ -415,7 +418,12 @@ export const db = {
 
   async updateAdmin(id: string, patch: Partial<AdminRecord>): Promise<AdminRecord | null> {
     if (useMongo) {
-      const doc = await AdminModel.findByIdAndUpdate(id, { $set: patch }, { new: true }).lean();
+      if (!mongoose.Types.ObjectId.isValid(id)) return null;
+      const doc = await AdminModel.findByIdAndUpdate(
+        id,
+        { $set: patch },
+        { new: true, runValidators: true }
+      ).lean();
       return doc ? toPlain<AdminRecord>(doc) : null;
     }
     const idx = storeCache!.admins.findIndex((a) => a._id === id);

@@ -17,7 +17,7 @@ interface AuthContextValue {
   }) => Promise<void>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
-  setAdminDirect: (admin: AdminUser) => void;
+  setAdminDirect: (admin: AdminUser, token?: string) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -86,6 +86,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAdmin(res.admin);
   }, []);
 
+  const setAdminDirect = useCallback((nextAdmin: AdminUser, nextToken?: string) => {
+    if (nextToken) {
+      setAuthToken(nextToken);
+    }
+    setAdmin(nextAdmin);
+    setStatus((prev) => (prev ? { ...prev, gymName: nextAdmin.gymName } : prev));
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -96,7 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setupAdmin,
         logout,
         refreshProfile,
-        setAdminDirect: setAdmin,
+        setAdminDirect,
       }}
     >
       {children}

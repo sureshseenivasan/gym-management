@@ -47,6 +47,15 @@ function GymPortalApp() {
   const [editingClient, setEditingClient] = useState<ClientItem | null>(null);
   const [renewingClient, setRenewingClient] = useState<ClientItem | null>(null);
 
+  const adminId = admin?._id ?? null;
+
+  useEffect(() => {
+    setActiveSection('dashboard');
+    setProfileClientId(null);
+    setEditingClient(null);
+    setRenewingClient(null);
+  }, [adminId]);
+
   const loadCoreData = useCallback(async () => {
     if (!admin) return;
     setDashLoading(true);

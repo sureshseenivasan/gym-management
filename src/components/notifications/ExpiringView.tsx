@@ -113,16 +113,25 @@ export function ExpiringView({
     setSendingClientId(n.clientRef);
     try {
       const res = await apiFetch<{
-        messaging: { email: { status: string }; sms: { status: string } };
+        messaging: {
+          email: { status: string; providerNote: string };
+          sms: { status: string; providerNote: string };
+        };
       }>(`/api/clients/${encodeURIComponent(n.clientRef)}/send-expiry-alert`, {
         method: 'POST',
       });
-      const liveSent = res.messaging.email.status === 'sent' || res.messaging.sms.status === 'sent';
-      showToast(
-        liveSent
-          ? `Expiry alert sent via Email & SMS to ${n.clientName}.`
-          : `Expiry alert Email & SMS dispatched/logged for ${n.clientName}.`
-      );
+      if (res.messaging.email.status === 'failed') {
+        showToast(res.messaging.email.providerNote, 'error');
+      } else if (res.messaging.sms.status === 'failed') {
+        showToast(res.messaging.sms.providerNote, 'error');
+      } else {
+        const liveSent = res.messaging.email.status === 'sent' || res.messaging.sms.status === 'sent';
+        showToast(
+          liveSent
+            ? `Expiry alert sent via Email & SMS to ${n.clientName}.`
+            : `Expiry alert Email & SMS dispatched/logged for ${n.clientName}.`
+        );
+      }
       loadLogs();
     } catch {
       showToast(`Failed to send expiry alert to ${n.clientName}.`, 'error');
@@ -387,6 +396,11 @@ export function ExpiringView({
                     <p className="text-xs font-medium text-zinc-300">Subject: {log.subject}</p>
                   )}
                   <p className="text-xs text-zinc-400 whitespace-pre-line">{log.body}</p>
+                  {log.status === 'failed' && log.providerNote && (
+                    <p className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
+                      Delivery note: {log.providerNote}
+                    </p>
+                  )}
 
                   {log.category !== 'admin_otp' && (
                     <div className="flex flex-wrap items-center gap-2 pt-1">

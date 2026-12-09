@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { Router, type Request, type Response } from 'express';
-import { db } from '../db.ts';
+import { db, type AdminRecord } from '../db.ts';
 import {
   hashPassword,
   verifyPassword,
@@ -40,6 +40,34 @@ function timingSafeMatch(input: string, secret: string): boolean {
   return crypto.timingSafeEqual(a, b);
 }
 
+async function ensureEnvAdminSeeded(): Promise<AdminRecord | null> {
+  const existing = await db.findFirstAdmin();
+  if (existing) return existing;
+
+  const envPassword = process.env.ADMIN_PASSWORD?.trim();
+  if (!envPassword) return null;
+
+  const envEmail = (process.env.ADMIN_EMAIL?.trim() || 'admin@fandf.club').toLowerCase();
+  const envUser = (process.env.ADMIN_USERNAME?.trim() || 'admin').toLowerCase();
+  const envName = process.env.ADMIN_FULL_NAME?.trim() || 'Head Administrator';
+  const envRecovery = process.env.ADMIN_RECOVERY_KEY?.trim() || '';
+
+  return db.createAdmin({
+    username: envUser,
+    email: envEmail,
+    fullName: envName,
+    gymName: 'F and F',
+    gymAddress: '420 Foundry Row, Metro District',
+    gymPhone: '+1 (555) 294-8810',
+    currencySymbol: '₹',
+    passwordHash: await hashPassword(envPassword),
+    recoveryKeyHash: envRecovery.length >= 6 ? await hashPassword(envRecovery) : '',
+    avatarUrl: '/src/assets/images/gym_admin_avatar_1796550277676.jpg',
+    role: 'admin',
+    lastLoginAt: new Date().toISOString(),
+  });
+}
+
 function sanitizeAdminResponse(admin: {
   _id: string;
   username: string;
@@ -73,8 +101,8 @@ function sanitizeAdminResponse(admin: {
 router.get('/status', async (_req: Request, res: Response) => {
   try {
     const envPassword = process.env.ADMIN_PASSWORD?.trim();
-    const adminCount = await db.countAdmins();
-    const firstAdmin = await db.findFirstAdmin();
+    const firstAdmin = await ensureEnvAdminSeeded();
+    const adminCount = firstAdmin ? 1 : await db.countAdmins();
     res.json({
       needsSetup: !envPassword && adminCount === 0,
       envConfigured: Boolean(envPassword),
@@ -106,8 +134,12 @@ router.post('/setup', async (req: Request, res: Response) => {
     const cleanFullName = sanitizeString(fullName, 100);
     const cleanGymName = sanitizeString(gymName, 100) || 'F and F';
 
-    if (cleanUsername.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      res.status(400).json({ error: 'Provide a valid username (min 3 chars) and email address.' });
+    if (cleanUsername.length < 3 || /\s/.test(cleanUsername) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      res.status(400).json({ error: 'Provide a valid username (min 3 chars, no spaces) and email address.' });
+      return;
+    }
+    if (cleanFullName.length < 2) {
+      res.status(400).json({ error: 'Full name must be at least 2 characters.' });
       return;
     }
     if (typeof password !== 'string' || password.length < 8) {
@@ -158,52 +190,9 @@ router.post('/login', async (req: Request, res: Response) => {
       return;
     }
 
+    await ensureEnvAdminSeeded();
+
     const cleanIdentifier = sanitizeString(identifier, 120).toLowerCase();
-    const envPassword = process.env.ADMIN_PASSWORD?.trim();
-
-    if (envPassword) {
-      const envEmail = (process.env.ADMIN_EMAIL?.trim() || 'admin@fandf.club').toLowerCase();
-      const envUser = (process.env.ADMIN_USERNAME?.trim() || 'admin').toLowerCase();
-      let admin = await db.findAdminByIdentifier(cleanIdentifier);
-
-      const identifierMatchesEnv = cleanIdentifier === envEmail || cleanIdentifier === envUser;
-      const passwordMatchesEnv = timingSafeMatch(password, envPassword);
-
-      if ((!admin && !identifierMatchesEnv) || !passwordMatchesEnv) {
-        res.status(401).json({ error: 'Invalid administrator credentials.' });
-        return;
-      }
-
-      if (!admin) {
-        admin = await db.createAdmin({
-          username: envUser,
-          email: envEmail,
-          fullName: 'Head Administrator',
-          gymName: 'F and F',
-          gymAddress: '420 Foundry Row, Metro District',
-          gymPhone: '+1 (555) 294-8810',
-          currencySymbol: '₹',
-          passwordHash: await hashPassword(envPassword),
-          recoveryKeyHash: '',
-          avatarUrl: '/src/assets/images/gym_admin_avatar_1796550277676.jpg',
-          role: 'admin',
-          lastLoginAt: new Date().toISOString(),
-        });
-      } else {
-        await db.updateAdmin(admin._id, { lastLoginAt: new Date().toISOString() });
-      }
-
-      const token = signAdminToken({
-        sub: admin._id,
-        username: admin.username,
-        email: admin.email,
-        role: 'admin',
-      });
-
-      res.json({ token, admin: sanitizeAdminResponse(admin) });
-      return;
-    }
-
     const admin = await db.findAdminByIdentifier(cleanIdentifier);
     if (!admin) {
       res.status(401).json({ error: 'Invalid administrator credentials.' });
@@ -233,12 +222,7 @@ router.post('/login', async (req: Request, res: Response) => {
 
 router.post('/forgot-password/request-otp', async (req: Request, res: Response) => {
   try {
-    if (process.env.ADMIN_PASSWORD?.trim()) {
-      res.status(400).json({
-        error: 'Password is managed by the ADMIN_PASSWORD environment secret. Update it in Settings -> Secrets.',
-      });
-      return;
-    }
+    await ensureEnvAdminSeeded();
 
     const { identifier } = req.body ?? {};
     if (!isPlainSafeString(identifier) || !identifier.trim()) {
@@ -293,12 +277,7 @@ router.post('/forgot-password/request-otp', async (req: Request, res: Response) 
 
 router.post('/forgot-password/reset-with-otp', async (req: Request, res: Response) => {
   try {
-    if (process.env.ADMIN_PASSWORD?.trim()) {
-      res.status(400).json({
-        error: 'Password is managed by the ADMIN_PASSWORD environment secret. Update it in Settings -> Secrets.',
-      });
-      return;
-    }
+    await ensureEnvAdminSeeded();
 
     const { identifier, otp, newPassword } = req.body ?? {};
     if (!isPlainSafeString(identifier) || typeof otp !== 'string' || typeof newPassword !== 'string') {
@@ -364,12 +343,7 @@ router.post('/forgot-password/reset-with-otp', async (req: Request, res: Respons
 
 router.post('/forgot-password', async (req: Request, res: Response) => {
   try {
-    if (process.env.ADMIN_PASSWORD?.trim()) {
-      res.status(400).json({
-        error: 'Password is managed by the ADMIN_PASSWORD environment secret. Update it in Settings -> Secrets.',
-      });
-      return;
-    }
+    await ensureEnvAdminSeeded();
 
     const { identifier, recoveryKey, newPassword } = req.body ?? {};
     if (!isPlainSafeString(identifier) || typeof recoveryKey !== 'string' || typeof newPassword !== 'string') {
@@ -391,10 +365,11 @@ router.post('/forgot-password', async (req: Request, res: Response) => {
     const envRecovery = process.env.ADMIN_RECOVERY_KEY?.trim();
     let authorized = false;
 
-    if (envRecovery && timingSafeMatch(recoveryKey, envRecovery)) {
-      authorized = true;
-    } else if (admin.recoveryKeyHash) {
+    if (admin.recoveryKeyHash) {
       authorized = await verifyPassword(recoveryKey, admin.recoveryKeyHash);
+    }
+    if (!authorized && envRecovery && timingSafeMatch(recoveryKey, envRecovery)) {
+      authorized = true;
     }
 
     if (!authorized) {
@@ -433,29 +408,94 @@ router.put('/profile', requireAdmin, async (req: AuthenticatedRequest, res: Resp
     const { fullName, gymName, gymAddress, gymPhone, currencySymbol, email, username } = req.body ?? {};
     const patch: Record<string, string> = {};
 
-    if (isPlainSafeString(fullName) && fullName.trim()) patch.fullName = sanitizeString(fullName, 100);
-    if (isPlainSafeString(gymName) && gymName.trim()) patch.gymName = sanitizeString(gymName, 100);
-    if (isPlainSafeString(gymAddress)) patch.gymAddress = sanitizeString(gymAddress, 200);
-    if (isPlainSafeString(gymPhone)) patch.gymPhone = sanitizeString(gymPhone, 40);
+    if (fullName !== undefined) {
+      if (!isPlainSafeString(fullName) || sanitizeString(fullName, 100).length < 2) {
+        res.status(400).json({ error: 'Administrator full name must be at least 2 characters.' });
+        return;
+      }
+      patch.fullName = sanitizeString(fullName, 100);
+    }
+
+    if (username !== undefined) {
+      if (!isPlainSafeString(username)) {
+        res.status(400).json({ error: 'Invalid characters in administrator username.' });
+        return;
+      }
+      const cleanUsername = sanitizeString(username, 50).toLowerCase();
+      if (cleanUsername.length < 3 || /\s/.test(cleanUsername)) {
+        res.status(400).json({ error: 'Administrator username must be at least 3 characters with no spaces.' });
+        return;
+      }
+      patch.username = cleanUsername;
+    }
+
+    if (email !== undefined) {
+      if (!isPlainSafeString(email)) {
+        res.status(400).json({ error: 'Invalid characters in administrator email.' });
+        return;
+      }
+      const cleanEmail = sanitizeString(email, 120).toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        res.status(400).json({ error: 'Please provide a valid administrator email address.' });
+        return;
+      }
+      patch.email = cleanEmail;
+    }
+
+    if (gymName !== undefined) {
+      if (!isPlainSafeString(gymName) || sanitizeString(gymName, 100).length < 2) {
+        res.status(400).json({ error: 'Club / Gym name must be at least 2 characters.' });
+        return;
+      }
+      patch.gymName = sanitizeString(gymName, 100);
+    }
+
+    if (gymAddress !== undefined) {
+      if (!isPlainSafeString(gymAddress)) {
+        res.status(400).json({ error: 'Invalid club address format.' });
+        return;
+      }
+      patch.gymAddress = sanitizeString(gymAddress, 200);
+    }
+
+    if (gymPhone !== undefined) {
+      if (!isPlainSafeString(gymPhone)) {
+        res.status(400).json({ error: 'Invalid club phone format.' });
+        return;
+      }
+      patch.gymPhone = sanitizeString(gymPhone, 40);
+    }
+
     if (currencySymbol !== undefined) {
       patch.currencySymbol = '₹';
     }
-    if (isPlainSafeString(email) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      patch.email = sanitizeString(email, 120).toLowerCase();
-    }
-    if (isPlainSafeString(username) && username.trim().length >= 3) {
-      patch.username = sanitizeString(username, 50).toLowerCase();
+
+    if (Object.keys(patch).length === 0) {
+      res.status(400).json({ error: 'No profile fields provided to update.' });
+      return;
     }
 
     const updated = await db.updateAdmin(req.admin!.sub, patch);
     if (!updated) {
-      res.status(404).json({ error: 'Administrator not found' });
+      res.status(404).json({ error: 'Administrator account not found.' });
       return;
     }
 
-    res.json({ admin: sanitizeAdminResponse(updated) });
-  } catch {
-    res.status(500).json({ error: 'Failed to update settings' });
+    const token = signAdminToken({
+      sub: updated._id,
+      username: updated.username,
+      email: updated.email,
+      role: 'admin',
+    });
+
+    res.json({ token, admin: sanitizeAdminResponse(updated) });
+  } catch (err) {
+    const code = (err as { code?: number })?.code;
+    if (code === 11000) {
+      res.status(409).json({ error: 'That username or email is already assigned to another administrator.' });
+      return;
+    }
+    res.status(500).json({ error: 'Failed to update administrator profile.' });
   }
 });
 
@@ -464,31 +504,23 @@ router.put('/password', requireAdmin, async (req: AuthenticatedRequest, res: Res
     const { currentPassword, newPassword, recoveryKey } = req.body ?? {};
     const admin = await db.findAdminById(req.admin!.sub);
     if (!admin) {
-      res.status(404).json({ error: 'Administrator not found' });
+      res.status(404).json({ error: 'Administrator not found.' });
       return;
     }
 
     if (typeof currentPassword !== 'string' || !currentPassword) {
-      res.status(400).json({ error: 'Current password is required.' });
+      res.status(400).json({ error: 'Current password is required to change security credentials.' });
       return;
     }
 
-    const envPassword = process.env.ADMIN_PASSWORD?.trim();
-    const validCurrent = envPassword
-      ? timingSafeMatch(currentPassword, envPassword)
-      : await verifyPassword(currentPassword, admin.passwordHash);
-
+    const validCurrent = await verifyPassword(currentPassword, admin.passwordHash);
     if (!validCurrent) {
-      res.status(401).json({ error: 'Current password is incorrect.' });
+      res.status(400).json({ error: 'Current password is incorrect.' });
       return;
     }
 
     const patch: Record<string, string> = {};
-    if (typeof newPassword === 'string' && newPassword.length > 0) {
-      if (envPassword) {
-        res.status(400).json({ error: 'Password is controlled by ADMIN_PASSWORD environment variable.' });
-        return;
-      }
+    if (typeof newPassword === 'string' && newPassword.trim().length > 0) {
       if (newPassword.length < 8) {
         res.status(400).json({ error: 'New password must be at least 8 characters long.' });
         return;
@@ -498,24 +530,34 @@ router.put('/password', requireAdmin, async (req: AuthenticatedRequest, res: Res
 
     if (typeof recoveryKey === 'string' && recoveryKey.trim().length > 0) {
       if (recoveryKey.trim().length < 6) {
-        res.status(400).json({ error: 'Recovery key must be at least 6 characters.' });
+        res.status(400).json({ error: 'Recovery passphrase must be at least 6 characters.' });
         return;
       }
       patch.recoveryKeyHash = await hashPassword(recoveryKey.trim());
     }
 
     if (Object.keys(patch).length === 0) {
-      res.status(400).json({ error: 'No security updates provided.' });
+      res.status(400).json({ error: 'Enter a new password or new recovery passphrase to update.' });
       return;
     }
 
-    const updated = await db.updateAdmin(admin._id, patch);
+    const updated = (await db.updateAdmin(admin._id, patch)) || admin;
+    const token = signAdminToken({
+      sub: updated._id,
+      username: updated.username,
+      email: updated.email,
+      role: 'admin',
+    });
+
     res.json({
-      message: 'Security credentials updated.',
-      admin: sanitizeAdminResponse(updated || admin),
+      message: patch.passwordHash
+        ? 'Administrator password updated successfully.'
+        : 'Recovery passphrase updated successfully.',
+      token,
+      admin: sanitizeAdminResponse(updated),
     });
   } catch {
-    res.status(500).json({ error: 'Failed to update security credentials' });
+    res.status(500).json({ error: 'Failed to update security credentials.' });
   }
 });
 

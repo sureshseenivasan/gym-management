@@ -291,10 +291,21 @@ export function ClientProfileModal({
                     onClick={async () => {
                       setSendingMsg(true);
                       try {
-                        await apiFetch(`/api/clients/${client._id}/send-confirmation`, {
+                        const res = await apiFetch<{
+                          messaging: {
+                            email: { status: string; providerNote: string };
+                            sms: { status: string; providerNote: string };
+                          };
+                        }>(`/api/clients/${client._id}/send-confirmation`, {
                           method: 'POST',
                         });
-                        showToast(`Booking Email & SMS sent to ${client.fullName}.`);
+                        if (res.messaging?.email?.status === 'failed') {
+                          showToast(res.messaging.email.providerNote, 'error');
+                        } else if (res.messaging?.sms?.status === 'failed') {
+                          showToast(res.messaging.sms.providerNote, 'error');
+                        } else {
+                          showToast(`Booking Email & SMS processed for ${client.fullName}.`);
+                        }
                       } catch {
                         showToast('Failed to dispatch confirmation message.', 'error');
                       } finally {
@@ -312,10 +323,21 @@ export function ClientProfileModal({
                     onClick={async () => {
                       setSendingExpiry(true);
                       try {
-                        await apiFetch(`/api/clients/${client._id}/send-expiry-alert`, {
+                        const res = await apiFetch<{
+                          messaging: {
+                            email: { status: string; providerNote: string };
+                            sms: { status: string; providerNote: string };
+                          };
+                        }>(`/api/clients/${client._id}/send-expiry-alert`, {
                           method: 'POST',
                         });
-                        showToast(`Expiry alert Email & SMS sent to ${client.fullName}.`);
+                        if (res.messaging?.email?.status === 'failed') {
+                          showToast(res.messaging.email.providerNote, 'error');
+                        } else if (res.messaging?.sms?.status === 'failed') {
+                          showToast(res.messaging.sms.providerNote, 'error');
+                        } else {
+                          showToast(`Expiry alert Email & SMS processed for ${client.fullName}.`);
+                        }
                       } catch {
                         showToast('Failed to dispatch expiry alert.', 'error');
                       } finally {
