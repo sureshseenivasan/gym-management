@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard,
   Users,
@@ -14,10 +14,14 @@ import {
   Menu,
   X,
   CheckCheck,
+  KeyRound,
+  ChevronDown,
+  UserCog,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ExpiryNotification, NavSection } from '../../types/gym';
 import { BrandLogo } from '../ui/BrandLogo';
+import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 
 interface AdminShellProps {
   activeSection: NavSection;
@@ -65,13 +69,36 @@ export function AdminShell({
   const { admin, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [avatarErr, setAvatarErr] = useState(false);
   const [watermarkErr, setWatermarkErr] = useState(false);
+
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setProfileMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [profileMenuOpen]);
 
   const handleSelectNav = (section: NavSection) => {
     onNavigate(section);
     setMobileOpen(false);
     setBellOpen(false);
+    setProfileMenuOpen(false);
   };
 
   const sidebarContent = (
@@ -282,29 +309,87 @@ export function AdminShell({
               )}
             </div>
 
-            {/* Admin Profile */}
-            <button
-              type="button"
-              onClick={() => handleSelectNav('settings')}
-              className="flex items-center gap-2.5 rounded-lg border border-slate-400/15 bg-[#131B29] px-2.5 py-1.5 hover:border-sky-400/40 transition-colors shrink-0"
-            >
-              {!avatarErr && admin?.avatarUrl ? (
-                <img
-                  src={admin.avatarUrl}
-                  alt={admin.fullName}
-                  referrerPolicy="no-referrer"
-                  onError={() => setAvatarErr(true)}
-                  className="w-7 h-7 rounded-md object-cover shrink-0"
+            {/* Admin Profile Menu */}
+            <div ref={profileMenuRef} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setBellOpen(false);
+                  setProfileMenuOpen((v) => !v);
+                }}
+                aria-expanded={profileMenuOpen}
+                aria-label="Open administrator account menu"
+                className="flex items-center gap-2.5 rounded-lg border border-slate-400/15 bg-[#131B29] px-2.5 py-1.5 hover:border-sky-400/40 transition-colors shrink-0"
+              >
+                {!avatarErr && admin?.avatarUrl ? (
+                  <img
+                    src={admin.avatarUrl}
+                    alt={admin.fullName}
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarErr(true)}
+                    className="w-7 h-7 rounded-md object-cover shrink-0"
+                  />
+                ) : (
+                  <div className="w-7 h-7 rounded-md bg-[#1C273A] flex items-center justify-center text-xs font-semibold text-[#38BDF8] shrink-0">
+                    {admin?.fullName?.charAt(0).toUpperCase() || 'A'}
+                  </div>
+                )}
+                <div className="hidden md:block text-left max-w-[130px]">
+                  <p className="text-xs font-semibold text-white truncate">{admin?.fullName || 'Admin'}</p>
+                </div>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                    profileMenuOpen ? 'rotate-180 text-white' : ''
+                  }`}
                 />
-              ) : (
-                <div className="w-7 h-7 rounded-md bg-[#1C273A] flex items-center justify-center text-xs font-semibold text-[#38BDF8] shrink-0">
-                  {admin?.fullName?.charAt(0).toUpperCase() || 'A'}
+              </button>
+
+              {profileMenuOpen && (
+                <div className="absolute right-0 mt-2 w-64 rounded-xl border border-slate-400/15 bg-[#131B29] shadow-2xl overflow-hidden z-50">
+                  <div className="px-4 py-3 border-b border-slate-400/10 bg-[#0D131E]">
+                    <p className="text-xs font-semibold text-white truncate">{admin?.fullName || 'Administrator'}</p>
+                    <p className="text-[11px] text-slate-400 truncate mt-0.5">{admin?.email}</p>
+                  </div>
+
+                  <div className="p-1.5 space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectNav('settings')}
+                      className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors text-left"
+                    >
+                      <UserCog className="w-3.5 h-3.5 text-slate-400" />
+                      <span>Admin Profile & Club Settings</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        setChangePasswordOpen(true);
+                      }}
+                      className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors text-left"
+                    >
+                      <KeyRound className="w-3.5 h-3.5 text-[#38BDF8]" />
+                      <span>Change Password</span>
+                    </button>
+                  </div>
+
+                  <div className="p-1.5 border-t border-slate-400/10">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        logout();
+                      }}
+                      className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/10 hover:text-rose-200 transition-colors text-left"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Logout</span>
+                    </button>
+                  </div>
                 </div>
               )}
-              <div className="hidden md:block text-left max-w-[130px]">
-                <p className="text-xs font-semibold text-white truncate">{admin?.fullName || 'Admin'}</p>
-              </div>
-            </button>
+            </div>
           </div>
         </header>
 
@@ -313,6 +398,10 @@ export function AdminShell({
           {children}
         </main>
       </div>
+
+      {changePasswordOpen && (
+        <ChangePasswordModal onClose={() => setChangePasswordOpen(false)} />
+      )}
     </div>
   );
 }
