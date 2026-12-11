@@ -60,6 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     setAuthToken(res.token);
     setAdmin(res.admin);
+    setStatus((prev) => (prev ? { ...prev, gymName: res.admin.gymName } : prev));
   }, []);
 
   const setupAdmin = useCallback(
@@ -85,6 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshProfile = useCallback(async () => {
     const res = await apiFetch<{ admin: AdminUser }>('/api/auth/me');
     setAdmin(res.admin);
+    setStatus((prev) => (prev ? { ...prev, gymName: res.admin.gymName } : prev));
   }, []);
 
   const setAdminDirect = useCallback((nextAdmin: AdminUser, nextToken?: string) => {
