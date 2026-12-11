@@ -149,6 +149,7 @@ let activeDataDir = path.resolve(process.cwd(), '.data');
 let activeStorePath = path.join(activeDataDir, 'gym-store.json');
 
 let useMongo = false;
+let lastMongoError: string | null = null;
 let storeCache: LocalStoreData | null = null;
 
 function newId(): string {
@@ -170,8 +171,12 @@ function resolveWritableStoreDir(): void {
         fs.mkdirSync(dir, { recursive: true });
       }
       fs.accessSync(dir, fs.constants.W_OK);
+      const storeFile = path.join(dir, 'gym-store.json');
+      if (fs.existsSync(storeFile)) {
+        fs.accessSync(storeFile, fs.constants.W_OK);
+      }
       activeDataDir = dir;
-      activeStorePath = path.join(dir, 'gym-store.json');
+      activeStorePath = storeFile;
       return;
     } catch {
       // Try next writable candidate
@@ -246,26 +251,37 @@ function buildSeedRecords(_plans: PlanRecord[]): {
   };
 }
 
+async function connectMongo(mongoUri: string): Promise<boolean> {
+  try {
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
+    });
+    useMongo = true;
+    lastMongoError = null;
+    await seedMongoIfEmpty();
+    console.log('Connected to MongoDB via Mongoose');
+    return true;
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    lastMongoError = reason;
+    console.log(`[DB FALLBACK] MongoDB unavailable (${reason}); using local persistent store.`);
+    useMongo = false;
+    await mongoose.disconnect().catch(() => {});
+    return false;
+  }
+}
+
 export async function initDatabase(): Promise<{ mode: 'mongodb' | 'local-store' }> {
   const mongoUri = process.env.MONGODB_URI?.trim();
 
   if (mongoUri) {
-    try {
-      await mongoose.connect(mongoUri, {
-        serverSelectionTimeoutMS: 5000,
-        connectTimeoutMS: 5000,
-        family: 4,
-      });
-      useMongo = true;
-      await seedMongoIfEmpty();
-      console.log('Connected to MongoDB via Mongoose');
+    const connected = await connectMongo(mongoUri);
+    if (connected) {
       return { mode: 'mongodb' };
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
-      console.log(`[DB FALLBACK] MongoDB unavailable (${reason}); using local persistent store.`);
-      useMongo = false;
-      await mongoose.disconnect().catch(() => {});
     }
+  } else {
+    lastMongoError = null;
   }
 
   resolveWritableStoreDir();
@@ -371,6 +387,46 @@ async function seedMongoIfEmpty(): Promise<void> {
 
 export const db = {
   isMongoMode: () => useMongo,
+  isMongoConfigured: () => Boolean(process.env.MONGODB_URI?.trim()),
+  getMongoError: () => lastMongoError,
+
+  async retryMongoConnection(currentAdmin?: AdminRecord | null): Promise<{
+    connected: boolean;
+    error: string | null;
+    migratedAdminId?: string;
+  }> {
+    const mongoUri = process.env.MONGODB_URI?.trim();
+    if (!mongoUri) {
+      return { connected: false, error: 'MONGODB_URI is not configured.' };
+    }
+    const ok = await connectMongo(mongoUri);
+    if (!ok) {
+      return { connected: false, error: lastMongoError || 'Unable to reach MongoDB.' };
+    }
+
+    let migratedAdminId: string | undefined;
+    if (currentAdmin) {
+      const existingMongoAdminCount = await AdminModel.countDocuments();
+      if (existingMongoAdminCount === 0) {
+        const created = await AdminModel.create({
+          username: currentAdmin.username.trim().toLowerCase(),
+          email: currentAdmin.email.trim().toLowerCase(),
+          fullName: currentAdmin.fullName.trim(),
+          gymName: currentAdmin.gymName,
+          gymAddress: currentAdmin.gymAddress,
+          gymPhone: currentAdmin.gymPhone,
+          currencySymbol: currentAdmin.currencySymbol || '₹',
+          passwordHash: currentAdmin.passwordHash,
+          recoveryKeyHash: currentAdmin.recoveryKeyHash || '',
+          avatarUrl: currentAdmin.avatarUrl,
+          role: 'admin',
+          lastLoginAt: currentAdmin.lastLoginAt ? new Date(currentAdmin.lastLoginAt) : new Date(),
+        });
+        migratedAdminId = String(created._id);
+      }
+    }
+    return { connected: true, error: null, migratedAdminId };
+  },
 
   // --- ADMINS ---
   async countAdmins(): Promise<number> {
@@ -392,7 +448,11 @@ export const db = {
       const doc = await AdminModel.findOne({ $or: [{ username: clean }, { email: clean }] }).lean();
       return doc ? toPlain<AdminRecord>(doc) : null;
     }
-    return storeCache!.admins.find((a) => a.username === clean || a.email === clean) || null;
+    return (
+      storeCache!.admins.find(
+        (a) => a.username.trim().toLowerCase() === clean || a.email.trim().toLowerCase() === clean
+      ) || null
+    );
   },
 
   async findAdminById(id: string): Promise<AdminRecord | null> {
@@ -405,23 +465,35 @@ export const db = {
   },
 
   async createAdmin(data: Omit<AdminRecord, '_id' | 'createdAt' | 'updatedAt'>): Promise<AdminRecord> {
+    const normalized = {
+      ...data,
+      username: data.username.trim().toLowerCase(),
+      email: data.email.trim().toLowerCase(),
+    };
     if (useMongo) {
-      const doc = await AdminModel.create(data);
+      const doc = await AdminModel.create(normalized);
       return toPlain<AdminRecord>(doc);
     }
     const now = new Date().toISOString();
-    const record: AdminRecord = { ...data, _id: newId(), createdAt: now, updatedAt: now };
+    const record: AdminRecord = { ...normalized, _id: newId(), createdAt: now, updatedAt: now };
     storeCache!.admins.push(record);
     saveLocalStore();
     return record;
   },
 
   async updateAdmin(id: string, patch: Partial<AdminRecord>): Promise<AdminRecord | null> {
+    const normalizedPatch: Partial<AdminRecord> = { ...patch };
+    if (typeof normalizedPatch.username === 'string') {
+      normalizedPatch.username = normalizedPatch.username.trim().toLowerCase();
+    }
+    if (typeof normalizedPatch.email === 'string') {
+      normalizedPatch.email = normalizedPatch.email.trim().toLowerCase();
+    }
     if (useMongo) {
       if (!mongoose.Types.ObjectId.isValid(id)) return null;
       const doc = await AdminModel.findByIdAndUpdate(
         id,
-        { $set: patch },
+        { $set: normalizedPatch },
         { new: true, runValidators: true }
       ).lean();
       return doc ? toPlain<AdminRecord>(doc) : null;
@@ -430,7 +502,7 @@ export const db = {
     if (idx === -1) return null;
     storeCache!.admins[idx] = {
       ...storeCache!.admins[idx],
-      ...patch,
+      ...normalizedPatch,
       updatedAt: new Date().toISOString(),
     };
     saveLocalStore();

@@ -14,14 +14,12 @@ import {
   Menu,
   X,
   CheckCheck,
-  KeyRound,
   ChevronDown,
   UserCog,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ExpiryNotification, NavSection } from '../../types/gym';
 import { BrandLogo } from '../ui/BrandLogo';
-import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 
 interface AdminShellProps {
   activeSection: NavSection;
@@ -70,7 +68,6 @@ export function AdminShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [avatarErr, setAvatarErr] = useState(false);
   const [watermarkErr, setWatermarkErr] = useState(false);
 
@@ -360,18 +357,6 @@ export function AdminShell({
                       <UserCog className="w-3.5 h-3.5 text-slate-400" />
                       <span>Admin Profile & Club Settings</span>
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProfileMenuOpen(false);
-                        setChangePasswordOpen(true);
-                      }}
-                      className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors text-left"
-                    >
-                      <KeyRound className="w-3.5 h-3.5 text-[#38BDF8]" />
-                      <span>Change Password</span>
-                    </button>
                   </div>
 
                   <div className="p-1.5 border-t border-slate-400/10">
@@ -398,10 +383,6 @@ export function AdminShell({
           {children}
         </main>
       </div>
-
-      {changePasswordOpen && (
-        <ChangePasswordModal onClose={() => setChangePasswordOpen(false)} />
-      )}
     </div>
   );
 }

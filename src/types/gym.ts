@@ -32,6 +32,8 @@ export interface AuthStatus {
   needsSetup: boolean;
   envConfigured: boolean;
   dbMode: 'mongodb' | 'local-store';
+  mongoConfigured?: boolean;
+  dbWarning?: string | null;
   gymName: string;
 }
 

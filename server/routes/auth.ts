@@ -98,6 +98,18 @@ function sanitizeAdminResponse(admin: {
   };
 }
 
+function sanitizeDbWarning(err: string | null): string | null {
+  if (!err) return null;
+  const lower = err.toLowerCase();
+  if (lower.includes('whitelist') || lower.includes('ip') || lower.includes('server selection')) {
+    return 'MongoDB Atlas blocked the server IP. Allow 0.0.0.0/0 in Atlas Network Access so credential changes persist across restarts.';
+  }
+  if (lower.includes('auth') || lower.includes('password') || lower.includes('bad auth')) {
+    return 'MongoDB authentication failed. Verify the username and password in MONGODB_URI.';
+  }
+  return 'Could not connect to MongoDB. Using temporary container storage until MongoDB is reachable.';
+}
+
 router.get('/status', async (_req: Request, res: Response) => {
   try {
     const envPassword = process.env.ADMIN_PASSWORD?.trim();
@@ -107,6 +119,8 @@ router.get('/status', async (_req: Request, res: Response) => {
       needsSetup: !envPassword && adminCount === 0,
       envConfigured: Boolean(envPassword),
       dbMode: db.isMongoMode() ? 'mongodb' : 'local-store',
+      mongoConfigured: db.isMongoConfigured(),
+      dbWarning: db.isMongoMode() ? null : sanitizeDbWarning(db.getMongoError()),
       gymName: firstAdmin?.gymName || 'F and F',
     });
   } catch {
@@ -558,6 +572,52 @@ router.put('/password', requireAdmin, async (req: AuthenticatedRequest, res: Res
     });
   } catch {
     res.status(500).json({ error: 'Failed to update security credentials.' });
+  }
+});
+
+router.post('/retry-db', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const currentAdmin = await db.findAdminById(req.admin!.sub);
+    const result = await db.retryMongoConnection(currentAdmin);
+    if (!result.connected) {
+      res.status(400).json({
+        connected: false,
+        dbMode: 'local-store',
+        error: sanitizeDbWarning(result.error) || 'Failed to connect to MongoDB.',
+      });
+      return;
+    }
+
+    const mongoAdmin =
+      (result.migratedAdminId ? await db.findAdminById(result.migratedAdminId) : null) ||
+      (currentAdmin ? await db.findAdminByIdentifier(currentAdmin.email) : null) ||
+      (await db.findFirstAdmin());
+
+    if (!mongoAdmin) {
+      res.json({
+        connected: true,
+        dbMode: 'mongodb',
+        message: 'Connected to MongoDB.',
+      });
+      return;
+    }
+
+    const token = signAdminToken({
+      sub: mongoAdmin._id,
+      username: mongoAdmin.username,
+      email: mongoAdmin.email,
+      role: 'admin',
+    });
+
+    res.json({
+      connected: true,
+      dbMode: 'mongodb',
+      message: 'Connected to MongoDB. Credentials now persist across restarts.',
+      token,
+      admin: sanitizeAdminResponse(mongoAdmin),
+    });
+  } catch {
+    res.status(500).json({ error: 'Failed to reconnect to MongoDB.' });
   }
 });
 

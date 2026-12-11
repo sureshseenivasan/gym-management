@@ -17,6 +17,7 @@ interface AuthContextValue {
   }) => Promise<void>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
+  refreshStatus: () => Promise<void>;
   setAdminDirect: (admin: AdminUser, token?: string) => void;
 }
 
@@ -104,6 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setupAdmin,
         logout,
         refreshProfile,
+        refreshStatus: loadStatus,
         setAdminDirect,
       }}
     >
