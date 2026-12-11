@@ -251,8 +251,34 @@ function buildSeedRecords(_plans: PlanRecord[]): {
   };
 }
 
-async function connectMongo(mongoUri: string): Promise<boolean> {
+function encodeUriPartSafely(value: string): string {
   try {
+    return encodeURIComponent(decodeURIComponent(value));
+  } catch {
+    return encodeURIComponent(value);
+  }
+}
+
+function normalizeMongoUri(raw: string): string {
+  const withoutPrefix = raw.trim().replace(/^(?:MONGODB_URI|MONGO_URI)\s*=\s*/i, '');
+  const unquoted = withoutPrefix.trim().replace(/^["']|["']$/g, '').trim();
+  const match = unquoted.match(/^(mongodb(?:\+srv)?:\/\/)(.+)@([a-zA-Z0-9.,:-]+)([/?].*)?$/i);
+  if (!match) return unquoted;
+
+  const [, scheme, userInfo, hosts, pathAndQuery = ''] = match;
+  const colonIdx = userInfo.indexOf(':');
+  if (colonIdx === -1) {
+    return `${scheme}${encodeUriPartSafely(userInfo)}@${hosts}${pathAndQuery}`;
+  }
+
+  const username = userInfo.slice(0, colonIdx);
+  const password = userInfo.slice(colonIdx + 1);
+  return `${scheme}${encodeUriPartSafely(username)}:${encodeUriPartSafely(password)}@${hosts}${pathAndQuery}`;
+}
+
+async function connectMongo(rawMongoUri: string): Promise<boolean> {
+  try {
+    const mongoUri = normalizeMongoUri(rawMongoUri);
     await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 10000,
       connectTimeoutMS: 10000,
@@ -265,7 +291,7 @@ async function connectMongo(mongoUri: string): Promise<boolean> {
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     lastMongoError = reason;
-    console.log(`[DB FALLBACK] MongoDB unavailable (${reason}); using local persistent store.`);
+    console.log('[DB NOTICE] MongoDB connection skipped; active on local store. See Settings for details.');
     useMongo = false;
     await mongoose.disconnect().catch(() => {});
     return false;

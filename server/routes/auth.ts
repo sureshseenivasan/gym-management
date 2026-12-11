@@ -105,7 +105,7 @@ function sanitizeDbWarning(err: string | null): string | null {
     return 'MongoDB Atlas blocked the server IP. Allow 0.0.0.0/0 in Atlas Network Access so credential changes persist across restarts.';
   }
   if (lower.includes('auth') || lower.includes('password') || lower.includes('bad auth')) {
-    return 'MongoDB authentication failed. Verify the username and password in MONGODB_URI.';
+    return 'MongoDB Atlas rejected the database username or password in MONGODB_URI. Check Atlas → Security → Database Access (use your Database User password, not your Atlas website login), remove any angle brackets (<password>), update MONGODB_URI in Secrets, and click Reconnect MongoDB.';
   }
   return 'Could not connect to MongoDB. Using temporary container storage until MongoDB is reachable.';
 }
